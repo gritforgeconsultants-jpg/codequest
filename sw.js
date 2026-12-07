@@ -3,7 +3,7 @@
  * Pyodide CDN files (~10MB) are cached aggressively after first load.
  */
 
-const CACHE_NAME = 'codequest-v2';
+const CACHE_NAME = 'codequest-v4';
 
 // Build relative paths based on sw.js location
 const BASE = self.location.pathname.replace('/sw.js', '/');
@@ -45,6 +45,7 @@ const STATIC_ASSETS = [
   BASE + 'js/ui/output-panel.js',
   BASE + 'js/ui/toast.js',
   BASE + 'data/curriculum.json',
+  BASE + 'data/engineering.json', BASE + 'css/matrix.css', BASE + 'js/ui/matrix.js',
 ];
 
 // ── Install: pre-cache all static assets ──────────────────

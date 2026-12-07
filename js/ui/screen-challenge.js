@@ -30,7 +30,11 @@ export function renderChallenge(appEl, challengeId) {
 
   function onComplete(correct) {
     if (!correct) return;
-    attempts++;
+    if (state.isChallengeComplete(ch.id)) {
+      showSuccess(appEl,0,{lessonComplete:false,nextCh:challenges[chIndex+1],lesson});
+      return;
+    }
+    attempts=Math.max(1,attempts);
 
     const solvedFirstTry = attempts === 1 && hintsUsed === 0;
     const solveTimeMs    = Date.now() - startTime;

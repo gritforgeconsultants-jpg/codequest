@@ -14,6 +14,7 @@ export async function init() {
   if (_data) return;
   const res = await fetch('data/curriculum.json');
   _data = await res.json();
+  _data.tracks.unshift(...await (await fetch('data/engineering.json')).json());
 
   for (const track of _data.tracks) {
     _tracks.set(track.id, track);

@@ -33,6 +33,7 @@ export function renderFreeCode(bodyEl, { ch, onComplete, onAttempt, onHint }) {
 
   async function runAndCheck() {
     const code = editor ? editor.getValue() : '';
+    runBtn.disabled=true;
     onAttempt();
     setOutput(outputEl, 'running', '');
     testCaseEls.forEach(({ dot }) => dot.className = 'test-dot running');
@@ -52,7 +53,7 @@ export function renderFreeCode(bodyEl, { ch, onComplete, onAttempt, onHint }) {
           allPass = false;
           outputLog += result.stderr
             ? `✗ ${tc.description}\n  Error: ${result.stderr}\n`
-            : `✗ ${tc.description}\n  Expected: "${expected}"\n  Got:      "${actual}"\n`;
+            : `✗ ${tc.description}\n  Expected: "${tc.want ?? expected}"\n  Got:      "${actual}"\n`;
         } else {
           outputLog += `✓ ${tc.description}\n`;
         }
@@ -64,15 +65,27 @@ export function renderFreeCode(bodyEl, { ch, onComplete, onAttempt, onHint }) {
     }
 
     setOutput(outputEl, allPass ? 'stdout' : 'stderr', outputLog.trim() || '(no output)');
-    if (allPass) {
+    runBtn.disabled=false;
+    if (allPass && editor.getValue()===code) {
       runBtn.textContent = 'Continue →';
       runBtn.className   = 'btn btn-success';
       runBtn.onclick     = () => onComplete(true);
     }
   }
 
-  const runBtn = ce('button', { class: 'btn btn-primary', onclick: runAndCheck }, '▶  Run & Check');
+  const runBtn = ce('button', { class: 'btn btn-primary' }, '▶  Run & Check');
 
+  function resetRun() {
+    runBtn.textContent='▶ Run & Check';
+    runBtn.className='btn btn-primary';
+    runBtn.onclick=runAndCheck;
+  }
+  resetRun();
+  const draft='cqDraft:'+ch.id;
+  editorMount.addEventListener('input',()=>{
+    localStorage.setItem(draft,editor.getValue());
+    resetRun();
+  });
   render(bodyEl,
     ce('div', { class: 'screen-content slide-in-right' },
       ce('div', { class: 'challenge-card' },
@@ -89,12 +102,14 @@ export function renderFreeCode(bodyEl, { ch, onComplete, onAttempt, onHint }) {
       dotsEl,
       hintBtn,
       hintBox,
+      ch.solution ? ce('details',{ontoggle:e=>{if(e.target.open)onHint()}},
+        ce('summary',{text:'Reveal reference solution'}),ce('pre',{text:ch.solution})) : null,
     ),
     ce('div', { class: 'sticky-cta' }, runBtn),
   );
 
   requestAnimationFrame(() => {
-    editor = createEditor(editorMount, ch.starterCode ?? '', ch.language ?? ch.executor);
+    editor = createEditor(editorMount, localStorage.getItem(draft) ?? ch.starterCode ?? '', ch.language ?? ch.executor);
   });
 }
 

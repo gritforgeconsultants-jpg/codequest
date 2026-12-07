@@ -71,8 +71,9 @@ export function renderMCQ(bodyEl, { ch, onComplete, onAttempt }) {
     }, true);
   });
 
-  const checkBtn = ce('button', { class: 'btn btn-primary', onclick: checkHandler }, 'Check Answer');
+  const checkBtn = ce('button', { class: 'btn btn-primary' }, 'Check Answer');
 
+  checkBtn.onclick = checkHandler;
   const explanationEl = ce('div', { class: 'explanation-box', style: 'display:none' });
 
   render(bodyEl,
