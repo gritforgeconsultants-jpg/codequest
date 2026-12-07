@@ -24,9 +24,9 @@ export function renderTrack(appEl, trackId) {
   const mapItems = lessons.map((lesson, i) => {
     const done    = state.isLessonComplete(lesson.id);
     const current = lesson.id === currentLesson?.id && !done;
-    const locked  = !done && !current;
+    const locked  = !track.open && !done && !current;
 
-    const dotClass = done ? 'completed' : current ? 'current' : 'locked';
+    const dotClass = done ? 'completed' : current ? 'current' : locked ? 'locked' : 'available';
     const icon     = done ? '✓' : current ? '▶' : i + 1;
 
     const connClass = i < lessons.length - 1
@@ -48,6 +48,9 @@ export function renderTrack(appEl, trackId) {
     );
 
     if (!locked) {
+      item.tabIndex = 0;
+      item.setAttribute('role','button');
+      item.onkeydown = e => { if (['Enter',' '].includes(e.key)) { e.preventDefault(); item.click(); } };
       item.style.cursor = 'pointer';
       item.addEventListener('click', () => {
         window.location.hash = `lesson/${lesson.id}`;
@@ -58,7 +61,7 @@ export function renderTrack(appEl, trackId) {
   });
 
   const header = ce('header', { class: 'app-header' },
-    ce('button', { class: 'back-btn', onclick: goBack }, '‹ Back'),
+    ce('button', { class: 'back-btn', onclick: () => { location.hash='home'; } }, '‹ Back'),
     ce('h1', { text: track.title }),
     ce('span', { text: track.icon, style: 'font-size:24px' }),
   );
@@ -77,6 +80,10 @@ export function renderTrack(appEl, trackId) {
         ),
       ),
       ce('div', { class: 'lesson-map' }, ...mapItems),
+      track.project ? ce('details', {},
+        ce('summary',{text:'Field project · '+track.project.split(' | ')[0]}),
+        ce('p',{text:track.project.split(' | ')[1]}),
+        ce('small',{text:'Complete outside the game. Use synthetic or authorized drawings. Save your code, fixtures and results for review.'})) : null,
     ),
     ce('div', { class: 'sticky-cta' }, ctaBtn),
   );
@@ -89,12 +96,13 @@ export function renderLesson(appEl, lessonId) {
   const lesson = getLesson(lessonId);
   if (!lesson) { window.location.hash = 'home'; return; }
 
+  localStorage.cqLesson=lesson.id;
   const sections   = lesson.theory?.sections ?? [];
   const challenges = challengesForLesson(lessonId);
 
   // Resume: if the user has already started challenges, skip theory and jump
   // to the first incomplete challenge (or back to track if all are done).
-  if (challenges.some(c => state.isChallengeComplete(c.id))) {
+  if (!state.isLessonComplete(lesson.id) && challenges.some(c => state.isChallengeComplete(c.id))) {
     const firstIncomplete = challenges.find(c => !state.isChallengeComplete(c.id));
     window.location.hash = firstIncomplete
       ? `challenge/${firstIncomplete.id}`

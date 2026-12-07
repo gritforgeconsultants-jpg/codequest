@@ -1,0 +1,3547 @@
+[
+  {
+    "id": "eng-geometry",
+    "title": "Drawing geometry",
+    "icon": "📐",
+    "project": "Vector PDF extractor | Use PyMuPDF to read line paths on a synthetic sheet with a rotated page and two scales. Preserve page, path ID, units and transform. Compare lengths against ten hand measurements. Flag missing scale. Use Shapely STRtree for candidates and compare exact intersections with brute force.",
+    "open": true,
+    "executor": "pyodide",
+    "lessons": [
+      {
+        "id": "eng-geometry-length",
+        "title": "Basics · Measure a member",
+        "xpReward": 25,
+        "projectContribution": "Drawing geometry",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Subtract endpoints to get a vector. Its length is the square root of dx² + dy². A 3 by 4 offset spans 5 units. Reversing endpoints preserves length."
+            },
+            {
+              "type": "code",
+              "content": "# Return the distance between two XY points.\ndef solve(a,b):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([0,0],[3,4]) → 5"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-geometry-length-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return the distance between two XY points.\n\nsolve([2,2],[2,2])",
+            "options": [
+              {
+                "id": "0",
+                "text": "0"
+              },
+              {
+                "id": "1",
+                "text": "13"
+              },
+              {
+                "id": "2",
+                "text": "5"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is 0. Subtract endpoints to get a vector. Its length is the square root of dx² + dy². A 3 by 4 offset spans 5 units. Reversing endpoints preserves length."
+          },
+          {
+            "id": "eng-geometry-length-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return the distance between two XY points.\n\nReturn the result. Examples and checks\n• solve([0,0],[3,4]) → 5\n• solve([2,2],[2,2]) → 0\n• solve([1,-2],[-4,10]) → 13",
+            "starterCode": "def solve(a,b):\n    pass",
+            "hints": [
+              "Subtract endpoints to get a vector. Its length is the square root of dx² + dy². A 3 by 4 offset spans 5 units. Reversing endpoints preserves length."
+            ],
+            "solution": "def solve(a,b):\n    import math\n    return math.dist(a,b)",
+            "testCases": [
+              {
+                "description": "solve([0,0],[3,4])",
+                "callCode": "actual = solve([0,0],[3,4])\nprint(\"OK\" if actual == 5 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "5"
+              },
+              {
+                "description": "solve([2,2],[2,2])",
+                "callCode": "actual = solve([2,2],[2,2])\nprint(\"OK\" if actual == 0 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0"
+              },
+              {
+                "description": "solve([1,-2],[-4,10])",
+                "callCode": "actual = solve([1,-2],[-4,10])\nprint(\"OK\" if actual == 13 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "13"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-geometry-area",
+        "title": "Applied · Polygon takeoff",
+        "xpReward": 40,
+        "projectContribution": "Drawing geometry",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "The shoelace sum adds x₁y₂ − x₂y₁ around the boundary. Close the last edge, halve the sum and take its absolute value so winding cannot change quantity."
+            },
+            {
+              "type": "code",
+              "content": "# Return unsigned area of a simple polygon given ordered XY vertices.\ndef solve(points):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([[0,0],[3,0],[0,2]]) → 3"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-geometry-area-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return unsigned area of a simple polygon given ordered XY vertices.\n\nsolve([[1,1],[1,3],[4,3],[4,1]])",
+            "options": [
+              {
+                "id": "0",
+                "text": "3"
+              },
+              {
+                "id": "1",
+                "text": "6"
+              }
+            ],
+            "correctId": "1",
+            "explanation": "The result is 6. The shoelace sum adds x₁y₂ − x₂y₁ around the boundary. Close the last edge, halve the sum and take its absolute value so winding cannot change quantity."
+          },
+          {
+            "id": "eng-geometry-area-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return unsigned area of a simple polygon given ordered XY vertices.\n\nReturn the result. Examples and checks\n• solve([[0,0],[3,0],[0,2]]) → 3\n• solve([[1,1],[1,3],[4,3],[4,1]]) → 6\n• solve([[0,0],[3,0],[1,1],[0,3]]) → 3",
+            "starterCode": "def solve(points):\n    pass",
+            "hints": [
+              "The shoelace sum adds x₁y₂ − x₂y₁ around the boundary. Close the last edge, halve the sum and take its absolute value so winding cannot change quantity."
+            ],
+            "solution": "def solve(points):\n    return abs(sum(x*v-y*u for (x,y),(u,v) in zip(points,points[1:]+points[:1])))/2",
+            "testCases": [
+              {
+                "description": "solve([[0,0],[3,0],[0,2]])",
+                "callCode": "actual = solve([[0,0],[3,0],[0,2]])\nprint(\"OK\" if actual == 3 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "3"
+              },
+              {
+                "description": "solve([[1,1],[1,3],[4,3],[4,1]])",
+                "callCode": "actual = solve([[1,1],[1,3],[4,3],[4,1]])\nprint(\"OK\" if actual == 6 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "6"
+              },
+              {
+                "description": "solve([[0,0],[3,0],[1,1],[0,3]])",
+                "callCode": "actual = solve([[0,0],[3,0],[1,1],[0,3]])\nprint(\"OK\" if actual == 3 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-geometry-cross",
+        "title": "Advanced · Segment topology",
+        "xpReward": 55,
+        "projectContribution": "Drawing geometry",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "A cross product gives the side of a directed line. Opposite signs on both segments imply a crossing. For zero orientation also check both coordinate bounds. Collinear lines alone prove nothing about overlap."
+            },
+            {
+              "type": "code",
+              "content": "# Return True if closed integer segments AB and CD touch, cross or overlap. Include zero-length points.\ndef solve(a,b,c,d):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([0,0],[2,2],[0,2],[2,0]) → True"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-geometry-cross-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return True if closed integer segments AB and CD touch, cross or overlap. Include zero-length points.\n\nsolve([0,0],[1,0],[2,0],[4,0])",
+            "options": [
+              {
+                "id": "0",
+                "text": "False"
+              },
+              {
+                "id": "1",
+                "text": "True"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is False. A cross product gives the side of a directed line. Opposite signs on both segments imply a crossing. For zero orientation also check both coordinate bounds. Collinear lines alone prove nothing about overlap."
+          },
+          {
+            "id": "eng-geometry-cross-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return True if closed integer segments AB and CD touch, cross or overlap. Include zero-length points.\n\nReturn the result. Examples and checks\n• solve([0,0],[2,2],[0,2],[2,0]) → True\n• solve([0,0],[1,0],[2,0],[4,0]) → False\n• solve([1,0],[1,0],[0,0],[2,0]) → True\n• solve([0,0],[4,4],[1,2],[2,3]) → False\n• solve([0,0],[4,0],[2,0],[5,0]) → True",
+            "starterCode": "def solve(a,b,c,d):\n    pass",
+            "hints": [
+              "A cross product gives the side of a directed line. Opposite signs on both segments imply a crossing. For zero orientation also check both coordinate bounds. Collinear lines alone prove nothing about overlap."
+            ],
+            "solution": "def solve(a,b,c,d):\n    def side(p,q,r):\n        return (q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])\n    for i in (0,1):\n        if max(a[i],b[i]) < min(c[i],d[i]) or max(c[i],d[i]) < min(a[i],b[i]): return False\n    return side(a,b,c)*side(a,b,d)<=0 and side(c,d,a)*side(c,d,b)<=0",
+            "testCases": [
+              {
+                "description": "solve([0,0],[2,2],[0,2],[2,0])",
+                "callCode": "actual = solve([0,0],[2,2],[0,2],[2,0])\nprint(\"OK\" if actual == True else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "True"
+              },
+              {
+                "description": "solve([0,0],[1,0],[2,0],[4,0])",
+                "callCode": "actual = solve([0,0],[1,0],[2,0],[4,0])\nprint(\"OK\" if actual == False else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "False"
+              },
+              {
+                "description": "solve([1,0],[1,0],[0,0],[2,0])",
+                "callCode": "actual = solve([1,0],[1,0],[0,0],[2,0])\nprint(\"OK\" if actual == True else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "True"
+              },
+              {
+                "description": "solve([0,0],[4,4],[1,2],[2,3])",
+                "callCode": "actual = solve([0,0],[4,4],[1,2],[2,3])\nprint(\"OK\" if actual == False else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "False"
+              },
+              {
+                "description": "solve([0,0],[4,0],[2,0],[5,0])",
+                "callCode": "actual = solve([0,0],[4,0],[2,0],[5,0])\nprint(\"OK\" if actual == True else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "True"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-geometry-index",
+        "title": "Advanced · Spatial candidate search",
+        "xpReward": 70,
+        "projectContribution": "Drawing geometry",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Bucket each point by floor division with cell width r. Only nine cells can contain earlier neighbors. Filter candidates by squared distance. Dense cells can still cost quadratic time."
+            },
+            {
+              "type": "code",
+              "content": "# Return the number of unordered point pairs within inclusive Euclidean radius r. Use a grid for positive r.\ndef solve(points,r):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([[0,0],[3,4],[9,9]],5) → 1"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-geometry-index-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return the number of unordered point pairs within inclusive Euclidean radius r. Use a grid for positive r.\n\nsolve([[-1,0],[0,0],[0,0]],1)",
+            "options": [
+              {
+                "id": "0",
+                "text": "0"
+              },
+              {
+                "id": "1",
+                "text": "1"
+              },
+              {
+                "id": "2",
+                "text": "3"
+              }
+            ],
+            "correctId": "2",
+            "explanation": "The result is 3. Bucket each point by floor division with cell width r. Only nine cells can contain earlier neighbors. Filter candidates by squared distance. Dense cells can still cost quadratic time."
+          },
+          {
+            "id": "eng-geometry-index-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return the number of unordered point pairs within inclusive Euclidean radius r. Use a grid for positive r.\n\nReturn the result. Examples and checks\n• solve([[0,0],[3,4],[9,9]],5) → 1\n• solve([[-1,0],[0,0],[0,0]],1) → 3\n• solve([[0,0],[1,1]],1) → 0",
+            "starterCode": "def solve(points,r):\n    pass",
+            "hints": [
+              "Bucket each point by floor division with cell width r. Only nine cells can contain earlier neighbors. Filter candidates by squared distance. Dense cells can still cost quadratic time."
+            ],
+            "solution": "def solve(points,r):\n    cells={}\n    total=0\n    for x,y in points:\n        i,j=x//r,y//r\n        for u in range(i-1,i+2):\n            for v in range(j-1,j+2):\n                total+=sum((x-a)**2+(y-b)**2<=r*r for a,b in cells.get((u,v),[]))\n        cells.setdefault((i,j),[]).append((x,y))\n    return total",
+            "testCases": [
+              {
+                "description": "solve([[0,0],[3,4],[9,9]],5)",
+                "callCode": "actual = solve([[0,0],[3,4],[9,9]],5)\nprint(\"OK\" if actual == 1 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "1"
+              },
+              {
+                "description": "solve([[-1,0],[0,0],[0,0]],1)",
+                "callCode": "actual = solve([[-1,0],[0,0],[0,0]],1)\nprint(\"OK\" if actual == 3 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "3"
+              },
+              {
+                "description": "solve([[0,0],[1,1]],1)",
+                "callCode": "actual = solve([[0,0],[1,1]],1)\nprint(\"OK\" if actual == 0 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtitle": "Python labs · 4 levels · Start anywhere"
+  },
+  {
+    "id": "eng-alg",
+    "title": "Algorithms and optimization",
+    "icon": "⚙",
+    "project": "Member deduplication | Normalize units and endpoint order. Compare exact keys, grid search and an R-tree on reversed lines, near misses and identical members on separate floors. Report false merges, misses and runtime at 1k and 10k members.",
+    "open": true,
+    "executor": "pyodide",
+    "lessons": [
+      {
+        "id": "eng-alg-key",
+        "title": "Basics · Canonical keys",
+        "xpReward": 25,
+        "projectContribution": "Algorithms and optimization",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "A set stores one copy of each key. Sort endpoints inside each key and keep the floor. Expected hash lookup cost is constant."
+            },
+            {
+              "type": "code",
+              "content": "# Count distinct (floor,a,b) members. End labels a and b are interchangeable.\ndef solve(rows):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([(1,2,3),(1,3,2)]) → 1"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-alg-key-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Count distinct (floor,a,b) members. End labels a and b are interchangeable.\n\nsolve([(1,2,3),(2,3,2)])",
+            "options": [
+              {
+                "id": "0",
+                "text": "0"
+              },
+              {
+                "id": "1",
+                "text": "1"
+              },
+              {
+                "id": "2",
+                "text": "2"
+              }
+            ],
+            "correctId": "2",
+            "explanation": "The result is 2. A set stores one copy of each key. Sort endpoints inside each key and keep the floor. Expected hash lookup cost is constant."
+          },
+          {
+            "id": "eng-alg-key-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Count distinct (floor,a,b) members. End labels a and b are interchangeable.\n\nReturn the result. Examples and checks\n• solve([(1,2,3),(1,3,2)]) → 1\n• solve([(1,2,3),(2,3,2)]) → 2\n• solve([]) → 0",
+            "starterCode": "def solve(rows):\n    pass",
+            "hints": [
+              "A set stores one copy of each key. Sort endpoints inside each key and keep the floor. Expected hash lookup cost is constant."
+            ],
+            "solution": "def solve(rows):\n    return len({(f,min(a,b),max(a,b)) for f,a,b in rows})",
+            "testCases": [
+              {
+                "description": "solve([(1,2,3),(1,3,2)])",
+                "callCode": "actual = solve([(1,2,3),(1,3,2)])\nprint(\"OK\" if actual == 1 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "1"
+              },
+              {
+                "description": "solve([(1,2,3),(2,3,2)])",
+                "callCode": "actual = solve([(1,2,3),(2,3,2)])\nprint(\"OK\" if actual == 2 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "2"
+              },
+              {
+                "description": "solve([])",
+                "callCode": "actual = solve([])\nprint(\"OK\" if actual == 0 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-alg-merge",
+        "title": "Applied · Merge coverage",
+        "xpReward": 40,
+        "projectContribution": "Algorithms and optimization",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Sort by start. Each run can add only the tail beyond the furthest covered end. Sorting costs O(n log n)."
+            },
+            {
+              "type": "code",
+              "content": "# Return total covered length of overlapping [start,end] intervals.\ndef solve(runs):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([[4,8],[1,6]]) → 7"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-alg-merge-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return total covered length of overlapping [start,end] intervals.\n\nsolve([[0,9],[2,3],[11,12]])",
+            "options": [
+              {
+                "id": "0",
+                "text": "0"
+              },
+              {
+                "id": "1",
+                "text": "10"
+              },
+              {
+                "id": "2",
+                "text": "7"
+              }
+            ],
+            "correctId": "1",
+            "explanation": "The result is 10. Sort by start. Each run can add only the tail beyond the furthest covered end. Sorting costs O(n log n)."
+          },
+          {
+            "id": "eng-alg-merge-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return total covered length of overlapping [start,end] intervals.\n\nReturn the result. Examples and checks\n• solve([[4,8],[1,6]]) → 7\n• solve([[0,9],[2,3],[11,12]]) → 10\n• solve([]) → 0",
+            "starterCode": "def solve(runs):\n    pass",
+            "hints": [
+              "Sort by start. Each run can add only the tail beyond the furthest covered end. Sorting costs O(n log n)."
+            ],
+            "solution": "def solve(runs):\n    end=float(\"-inf\")\n    total=0\n    for a,b in sorted(runs):\n        total+=max(0,b-max(a,end))\n        end=max(end,b)\n    return total",
+            "testCases": [
+              {
+                "description": "solve([[4,8],[1,6]])",
+                "callCode": "actual = solve([[4,8],[1,6]])\nprint(\"OK\" if actual == 7 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "7"
+              },
+              {
+                "description": "solve([[0,9],[2,3],[11,12]])",
+                "callCode": "actual = solve([[0,9],[2,3],[11,12]])\nprint(\"OK\" if actual == 10 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "10"
+              },
+              {
+                "description": "solve([])",
+                "callCode": "actual = solve([])\nprint(\"OK\" if actual == 0 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-alg-stock",
+        "title": "Advanced · Exact stock selection",
+        "xpReward": 55,
+        "projectContribution": "Algorithms and optimization",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Greedy fails for 6 with sizes 1,3,4. Record the cheapest count for every subtotal. Extend only reachable states. Time grows with target times number of sizes."
+            },
+            {
+              "type": "code",
+              "content": "# Return fewest unlimited positive stock lengths summing exactly to target, or -1 if impossible.\ndef solve(sizes,target):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([1,3,4],6) → 2"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-alg-stock-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return fewest unlimited positive stock lengths summing exactly to target, or -1 if impossible.\n\nsolve([4,6],5)",
+            "options": [
+              {
+                "id": "0",
+                "text": "-1"
+              },
+              {
+                "id": "1",
+                "text": "0"
+              },
+              {
+                "id": "2",
+                "text": "2"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is -1. Greedy fails for 6 with sizes 1,3,4. Record the cheapest count for every subtotal. Extend only reachable states. Time grows with target times number of sizes."
+          },
+          {
+            "id": "eng-alg-stock-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return fewest unlimited positive stock lengths summing exactly to target, or -1 if impossible.\n\nReturn the result. Examples and checks\n• solve([1,3,4],6) → 2\n• solve([4,6],5) → -1\n• solve([],0) → 0",
+            "starterCode": "def solve(sizes,target):\n    pass",
+            "hints": [
+              "Greedy fails for 6 with sizes 1,3,4. Record the cheapest count for every subtotal. Extend only reachable states. Time grows with target times number of sizes."
+            ],
+            "solution": "def solve(sizes,target):\n    best=[0]+[target+1]*target\n    for n in range(1,target+1):\n        for s in sizes:\n            if s<=n: best[n]=min(best[n],1+best[n-s])\n    return best[target] if best[target]<=target else -1",
+            "testCases": [
+              {
+                "description": "solve([1,3,4],6)",
+                "callCode": "actual = solve([1,3,4],6)\nprint(\"OK\" if actual == 2 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "2"
+              },
+              {
+                "description": "solve([4,6],5)",
+                "callCode": "actual = solve([4,6],5)\nprint(\"OK\" if actual == -1 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "-1"
+              },
+              {
+                "description": "solve([],0)",
+                "callCode": "actual = solve([],0)\nprint(\"OK\" if actual == 0 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtitle": "Python labs · 3 levels · Start anywhere"
+  },
+  {
+    "id": "eng-vision",
+    "title": "Vision and document intelligence",
+    "icon": "🔎",
+    "project": "Drawing scale recognition | Render a calibrated PDF at two resolutions. Compare PyMuPDF vector dimensions with OpenCV contours, Hough lines and PaddleOCR labels. Match dimension endpoints to labels. Reject conflicting scales. Report relative error by viewport.",
+    "open": true,
+    "executor": "pyodide",
+    "lessons": [
+      {
+        "id": "eng-vision-mask",
+        "title": "Basics · Threshold a scan",
+        "xpReward": 25,
+        "projectContribution": "Vision and document intelligence",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Dark ink has low grayscale values. Threshold each pixel while retaining rows so downstream routines know its position."
+            },
+            {
+              "type": "code",
+              "content": "# Return a nested list of 1 for pixels at or below t and 0 otherwise.\ndef solve(gray,t):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([[0,255]],128) → [[1, 0]]"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-vision-mask-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return a nested list of 1 for pixels at or below t and 0 otherwise.\n\nsolve([[80],[81]],80)",
+            "options": [
+              {
+                "id": "0",
+                "text": "[[1, 0]]"
+              },
+              {
+                "id": "1",
+                "text": "[[1], [0]]"
+              },
+              {
+                "id": "2",
+                "text": "[]"
+              }
+            ],
+            "correctId": "1",
+            "explanation": "The result is [[1], [0]]. Dark ink has low grayscale values. Threshold each pixel while retaining rows so downstream routines know its position."
+          },
+          {
+            "id": "eng-vision-mask-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return a nested list of 1 for pixels at or below t and 0 otherwise.\n\nReturn the result. Examples and checks\n• solve([[0,255]],128) → [[1, 0]]\n• solve([[80],[81]],80) → [[1], [0]]\n• solve([],0) → []",
+            "starterCode": "def solve(gray,t):\n    pass",
+            "hints": [
+              "Dark ink has low grayscale values. Threshold each pixel while retaining rows so downstream routines know its position."
+            ],
+            "solution": "def solve(gray,t):\n    return [[int(p<=t) for p in row] for row in gray]",
+            "testCases": [
+              {
+                "description": "solve([[0,255]],128)",
+                "callCode": "actual = solve([[0,255]],128)\nprint(\"OK\" if actual == [[1, 0]] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[[1, 0]]"
+              },
+              {
+                "description": "solve([[80],[81]],80)",
+                "callCode": "actual = solve([[80],[81]],80)\nprint(\"OK\" if actual == [[1], [0]] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[[1], [0]]"
+              },
+              {
+                "description": "solve([],0)",
+                "callCode": "actual = solve([],0)\nprint(\"OK\" if actual == [] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[]"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-vision-scale",
+        "title": "Applied · Calibrate a viewport",
+        "xpReward": 40,
+        "projectContribution": "Vision and document intelligence",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Divide known distance by pixel span. A median resists an isolated OCR outlier. Separate viewports before estimating."
+            },
+            {
+              "type": "code",
+              "content": "# Return median feet per pixel from (pixels,feet) pairs with both values positive. Return None if none qualify.\ndef solve(samples):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([(100,10),(50,5),(10,90)]) → 0.1"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-vision-scale-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return median feet per pixel from (pixels,feet) pairs with both values positive. Return None if none qualify.\n\nsolve([(0,5)])",
+            "options": [
+              {
+                "id": "0",
+                "text": "0.1"
+              },
+              {
+                "id": "1",
+                "text": "3"
+              },
+              {
+                "id": "2",
+                "text": "None"
+              }
+            ],
+            "correctId": "2",
+            "explanation": "The result is None. Divide known distance by pixel span. A median resists an isolated OCR outlier. Separate viewports before estimating."
+          },
+          {
+            "id": "eng-vision-scale-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return median feet per pixel from (pixels,feet) pairs with both values positive. Return None if none qualify.\n\nReturn the result. Examples and checks\n• solve([(100,10),(50,5),(10,90)]) → 0.1\n• solve([(0,5)]) → None\n• solve([(1,2),(1,4)]) → 3",
+            "starterCode": "def solve(samples):\n    pass",
+            "hints": [
+              "Divide known distance by pixel span. A median resists an isolated OCR outlier. Separate viewports before estimating."
+            ],
+            "solution": "def solve(samples):\n    import statistics\n    a=[f/p for p,f in samples if p>0 and f>0]\n    return statistics.median(a) if a else None",
+            "testCases": [
+              {
+                "description": "solve([(100,10),(50,5),(10,90)])",
+                "callCode": "actual = solve([(100,10),(50,5),(10,90)])\nprint(\"OK\" if actual == 0.1 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0.1"
+              },
+              {
+                "description": "solve([(0,5)])",
+                "callCode": "actual = solve([(0,5)])\nprint(\"OK\" if actual == None else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "None"
+              },
+              {
+                "description": "solve([(1,2),(1,4)])",
+                "callCode": "actual = solve([(1,2),(1,4)])\nprint(\"OK\" if actual == 3 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-vision-regions",
+        "title": "Advanced · Segment symbols",
+        "xpReward": 55,
+        "projectContribution": "Vision and document intelligence",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Flood fill from each unseen ink pixel. Mark on discovery. Diagonal contact alone leaves two symbols. A stack avoids recursion limits."
+            },
+            {
+              "type": "code",
+              "content": "# Return sorted ascending sizes of 4-connected ink regions in a rectangular binary mask.\ndef solve(mask):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([[1,0],[0,1]]) → [1, 1]"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-vision-regions-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return sorted ascending sizes of 4-connected ink regions in a rectangular binary mask.\n\nsolve([[1,1,0,1],[0,1,0,0]])",
+            "options": [
+              {
+                "id": "0",
+                "text": "[1, 1]"
+              },
+              {
+                "id": "1",
+                "text": "[1, 3]"
+              },
+              {
+                "id": "2",
+                "text": "[]"
+              }
+            ],
+            "correctId": "1",
+            "explanation": "The result is [1, 3]. Flood fill from each unseen ink pixel. Mark on discovery. Diagonal contact alone leaves two symbols. A stack avoids recursion limits."
+          },
+          {
+            "id": "eng-vision-regions-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return sorted ascending sizes of 4-connected ink regions in a rectangular binary mask.\n\nReturn the result. Examples and checks\n• solve([[1,0],[0,1]]) → [1, 1]\n• solve([[1,1,0,1],[0,1,0,0]]) → [1, 3]\n• solve([]) → []",
+            "starterCode": "def solve(mask):\n    pass",
+            "hints": [
+              "Flood fill from each unseen ink pixel. Mark on discovery. Diagonal contact alone leaves two symbols. A stack avoids recursion limits."
+            ],
+            "solution": "def solve(mask):\n    ink={(i,j) for i,row in enumerate(mask) for j,p in enumerate(row) if p}\n    sizes=[]\n    while ink:\n        stack=[ink.pop()]\n        n=0\n        while stack:\n            i,j=stack.pop()\n            n+=1\n            for q in [(i-1,j),(i+1,j),(i,j-1),(i,j+1)]:\n                if q in ink:\n                    ink.remove(q)\n                    stack.append(q)\n        sizes.append(n)\n    return sorted(sizes)",
+            "testCases": [
+              {
+                "description": "solve([[1,0],[0,1]])",
+                "callCode": "actual = solve([[1,0],[0,1]])\nprint(\"OK\" if actual == [1, 1] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[1, 1]"
+              },
+              {
+                "description": "solve([[1,1,0,1],[0,1,0,0]])",
+                "callCode": "actual = solve([[1,1,0,1],[0,1,0,0]])\nprint(\"OK\" if actual == [1, 3] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[1, 3]"
+              },
+              {
+                "description": "solve([])",
+                "callCode": "actual = solve([])\nprint(\"OK\" if actual == [] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[]"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtitle": "Python labs · 3 levels · Start anywhere"
+  },
+  {
+    "id": "eng-design",
+    "title": "Software architecture",
+    "icon": "🧩",
+    "project": "Extraction service | Define a typed extraction port, inject a fake and a PDF adapter, and keep domain rules independent of storage. Persist revision events. Replay them after a simulated restart and verify identical state. Reject illegal transitions.",
+    "open": true,
+    "executor": "pyodide",
+    "lessons": [
+      {
+        "id": "eng-design-port",
+        "title": "Basics · Inject a dependency",
+        "xpReward": 25,
+        "projectContribution": "Software architecture",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "A port describes a capability. Passing a callable lets tests replace a real measuring device with a predictable fake."
+            },
+            {
+              "type": "code",
+              "content": "# Return the sum of measure(item) across items. The caller supplies a function.\ndef solve(items,measure):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([-2,3],abs) → 5"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-design-port-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return the sum of measure(item) across items. The caller supplies a function.\n\nsolve([&quot;AB&quot;,&quot;C&quot;],len)",
+            "options": [
+              {
+                "id": "0",
+                "text": "0"
+              },
+              {
+                "id": "1",
+                "text": "3"
+              },
+              {
+                "id": "2",
+                "text": "5"
+              }
+            ],
+            "correctId": "1",
+            "explanation": "The result is 3. A port describes a capability. Passing a callable lets tests replace a real measuring device with a predictable fake."
+          },
+          {
+            "id": "eng-design-port-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return the sum of measure(item) across items. The caller supplies a function.\n\nReturn the result. Examples and checks\n• solve([-2,3],abs) → 5\n• solve([\"AB\",\"C\"],len) → 3\n• solve([],abs) → 0",
+            "starterCode": "def solve(items,measure):\n    pass",
+            "hints": [
+              "A port describes a capability. Passing a callable lets tests replace a real measuring device with a predictable fake."
+            ],
+            "solution": "def solve(items,measure):\n    return sum(map(measure,items))",
+            "testCases": [
+              {
+                "description": "solve([-2,3],abs)",
+                "callCode": "actual = solve([-2,3],abs)\nprint(\"OK\" if actual == 5 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "5"
+              },
+              {
+                "description": "solve([\"AB\",\"C\"],len)",
+                "callCode": "actual = solve([\"AB\",\"C\"],len)\nprint(\"OK\" if actual == 3 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "3"
+              },
+              {
+                "description": "solve([],abs)",
+                "callCode": "actual = solve([],abs)\nprint(\"OK\" if actual == 0 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-design-state",
+        "title": "Applied · Guard approval",
+        "xpReward": 40,
+        "projectContribution": "Software architecture",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Use (state,event) as a transition key. An explicit table makes illegal approvals visible."
+            },
+            {
+              "type": "code",
+              "content": "# Start at draft. submit moves draft to review. approve or reject moves review to approved or draft. Return invalid on any illegal event, otherwise final state.\ndef solve(events):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([\"submit\",\"approve\"]) → 'approved'"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-design-state-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Start at draft. submit moves draft to review. approve or reject moves review to approved or draft. Return invalid on any illegal event, otherwise final state.\n\nsolve([&quot;approve&quot;])",
+            "options": [
+              {
+                "id": "0",
+                "text": "&#x27;approved&#x27;"
+              },
+              {
+                "id": "1",
+                "text": "&#x27;draft&#x27;"
+              },
+              {
+                "id": "2",
+                "text": "&#x27;invalid&#x27;"
+              }
+            ],
+            "correctId": "2",
+            "explanation": "The result is 'invalid'. Use (state,event) as a transition key. An explicit table makes illegal approvals visible."
+          },
+          {
+            "id": "eng-design-state-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Start at draft. submit moves draft to review. approve or reject moves review to approved or draft. Return invalid on any illegal event, otherwise final state.\n\nReturn the result. Examples and checks\n• solve([\"submit\",\"approve\"]) → 'approved'\n• solve([\"approve\"]) → 'invalid'\n• solve([\"submit\",\"reject\"]) → 'draft'",
+            "starterCode": "def solve(events):\n    pass",
+            "hints": [
+              "Use (state,event) as a transition key. An explicit table makes illegal approvals visible."
+            ],
+            "solution": "def solve(events):\n    s=\"draft\"\n    for e in events:\n        s={(\"draft\",\"submit\"):\"review\",(\"review\",\"approve\"):\"approved\",(\"review\",\"reject\"):\"draft\"}.get((s,e),\"invalid\")\n    return s",
+            "testCases": [
+              {
+                "description": "solve([\"submit\",\"approve\"])",
+                "callCode": "actual = solve([\"submit\",\"approve\"])\nprint(\"OK\" if actual == 'approved' else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "'approved'"
+              },
+              {
+                "description": "solve([\"approve\"])",
+                "callCode": "actual = solve([\"approve\"])\nprint(\"OK\" if actual == 'invalid' else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "'invalid'"
+              },
+              {
+                "description": "solve([\"submit\",\"reject\"])",
+                "callCode": "actual = solve([\"submit\",\"reject\"])\nprint(\"OK\" if actual == 'draft' else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "'draft'"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-design-plugins",
+        "title": "Advanced · Resolve plugin order",
+        "xpReward": 55,
+        "projectContribution": "Software architecture",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Topological sorting repeatedly removes ready nodes. If work remains and nothing is ready, the dependency contract is broken."
+            },
+            {
+              "type": "code",
+              "content": "# Given plugin to required plugin names, return a valid order, choosing the alphabetically first ready plugin each step. Return None for cycles or missing dependencies.\ndef solve(deps):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve({\"z\":[],\"b\":[\"a\"],\"a\":[]}) → ['a', 'b', 'z']"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-design-plugins-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Given plugin to required plugin names, return a valid order, choosing the alphabetically first ready plugin each step. Return None for cycles or missing dependencies.\n\nsolve({&quot;x&quot;:[&quot;x&quot;]})",
+            "options": [
+              {
+                "id": "0",
+                "text": "None"
+              },
+              {
+                "id": "1",
+                "text": "[&#x27;a&#x27;, &#x27;b&#x27;, &#x27;z&#x27;]"
+              },
+              {
+                "id": "2",
+                "text": "[]"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is None. Topological sorting repeatedly removes ready nodes. If work remains and nothing is ready, the dependency contract is broken."
+          },
+          {
+            "id": "eng-design-plugins-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Given plugin to required plugin names, return a valid order, choosing the alphabetically first ready plugin each step. Return None for cycles or missing dependencies.\n\nReturn the result. Examples and checks\n• solve({\"z\":[],\"b\":[\"a\"],\"a\":[]}) → ['a', 'b', 'z']\n• solve({\"x\":[\"x\"]}) → None\n• solve({\"x\":[\"y\"]}) → None\n• solve({}) → []",
+            "starterCode": "def solve(deps):\n    pass",
+            "hints": [
+              "Topological sorting repeatedly removes ready nodes. If work remains and nothing is ready, the dependency contract is broken."
+            ],
+            "solution": "def solve(deps):\n    out=[]\n    while len(out)<len(deps):\n        ready=[k for k in deps if k not in out and set(deps[k])<=set(out)]\n        if not ready: return None\n        out.append(min(ready))\n    return out",
+            "testCases": [
+              {
+                "description": "solve({\"z\":[],\"b\":[\"a\"],\"a\":[]})",
+                "callCode": "actual = solve({\"z\":[],\"b\":[\"a\"],\"a\":[]})\nprint(\"OK\" if actual == ['a', 'b', 'z'] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "['a', 'b', 'z']"
+              },
+              {
+                "description": "solve({\"x\":[\"x\"]})",
+                "callCode": "actual = solve({\"x\":[\"x\"]})\nprint(\"OK\" if actual == None else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "None"
+              },
+              {
+                "description": "solve({\"x\":[\"y\"]})",
+                "callCode": "actual = solve({\"x\":[\"y\"]})\nprint(\"OK\" if actual == None else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "None"
+              },
+              {
+                "description": "solve({})",
+                "callCode": "actual = solve({})\nprint(\"OK\" if actual == [] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[]"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtitle": "Python labs · 3 levels · Start anywhere"
+  },
+  {
+    "id": "eng-qa",
+    "title": "Validation and benchmarking",
+    "icon": "✓",
+    "project": "Independent quantity validator | Hand-label a holdout set. Compare an independent quantity implementation with production. Rotate, reorder and rescale equivalent inputs. Use Hypothesis to shrink failures, seed mutations and report paired error changes by project with bootstrap intervals.",
+    "open": true,
+    "executor": "pyodide",
+    "lessons": [
+      {
+        "id": "eng-qa-tol",
+        "title": "Basics · Tolerance boundaries",
+        "xpReward": 25,
+        "projectContribution": "Validation and benchmarking",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Tolerance has units. Convert both measurements first. Equality at the boundary must pass."
+            },
+            {
+              "type": "code",
+              "content": "# Return whether absolute error is within inclusive tolerance t.\ndef solve(a,b,t):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve(8,10,2) → True"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-qa-tol-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return whether absolute error is within inclusive tolerance t.\n\nsolve(10,8,1)",
+            "options": [
+              {
+                "id": "0",
+                "text": "False"
+              },
+              {
+                "id": "1",
+                "text": "True"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is False. Tolerance has units. Convert both measurements first. Equality at the boundary must pass."
+          },
+          {
+            "id": "eng-qa-tol-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return whether absolute error is within inclusive tolerance t.\n\nReturn the result. Examples and checks\n• solve(8,10,2) → True\n• solve(10,8,1) → False\n• solve(0,0,0) → True",
+            "starterCode": "def solve(a,b,t):\n    pass",
+            "hints": [
+              "Tolerance has units. Convert both measurements first. Equality at the boundary must pass."
+            ],
+            "solution": "def solve(a,b,t):\n    return abs(a-b)<=t",
+            "testCases": [
+              {
+                "description": "solve(8,10,2)",
+                "callCode": "actual = solve(8,10,2)\nprint(\"OK\" if actual == True else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "True"
+              },
+              {
+                "description": "solve(10,8,1)",
+                "callCode": "actual = solve(10,8,1)\nprint(\"OK\" if actual == False else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "False"
+              },
+              {
+                "description": "solve(0,0,0)",
+                "callCode": "actual = solve(0,0,0)\nprint(\"OK\" if actual == True else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "True"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-qa-meta",
+        "title": "Applied · Metamorphic checks",
+        "xpReward": 40,
+        "projectContribution": "Validation and benchmarking",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "A page shuffle should preserve the bag of quantities. Sets hide duplicate loss. Sorting creates comparable sequences."
+            },
+            {
+              "type": "code",
+              "content": "# Return zero-based indices of quantity lists whose multisets differ from base. Ignore order and preserve duplicates.\ndef solve(base,variants):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([2,2,3],[[3,2,2],[2,3]]) → [1]"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-qa-meta-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return zero-based indices of quantity lists whose multisets differ from base. Ignore order and preserve duplicates.\n\nsolve([],[[],[1]])",
+            "options": [
+              {
+                "id": "0",
+                "text": "[1]"
+              },
+              {
+                "id": "1",
+                "text": "[]"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is [1]. A page shuffle should preserve the bag of quantities. Sets hide duplicate loss. Sorting creates comparable sequences."
+          },
+          {
+            "id": "eng-qa-meta-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return zero-based indices of quantity lists whose multisets differ from base. Ignore order and preserve duplicates.\n\nReturn the result. Examples and checks\n• solve([2,2,3],[[3,2,2],[2,3]]) → [1]\n• solve([],[[],[1]]) → [1]\n• solve([1],[]) → []",
+            "starterCode": "def solve(base,variants):\n    pass",
+            "hints": [
+              "A page shuffle should preserve the bag of quantities. Sets hide duplicate loss. Sorting creates comparable sequences."
+            ],
+            "solution": "def solve(base,variants):\n    return [i for i,v in enumerate(variants) if sorted(v)!=sorted(base)]",
+            "testCases": [
+              {
+                "description": "solve([2,2,3],[[3,2,2],[2,3]])",
+                "callCode": "actual = solve([2,2,3],[[3,2,2],[2,3]])\nprint(\"OK\" if actual == [1] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[1]"
+              },
+              {
+                "description": "solve([],[[],[1]])",
+                "callCode": "actual = solve([],[[],[1]])\nprint(\"OK\" if actual == [1] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[1]"
+              },
+              {
+                "description": "solve([1],[])",
+                "callCode": "actual = solve([1],[])\nprint(\"OK\" if actual == [] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[]"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-qa-mutants",
+        "title": "Advanced · Mutation coverage",
+        "xpReward": 55,
+        "projectContribution": "Validation and benchmarking",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Enumerate subsets by increasing size and stop at full union. This exact set cover approach is exponential. Use it for small regression suites."
+            },
+            {
+              "type": "code",
+              "content": "# Each list contains mutant IDs caught by one test. Return the smallest number of tests covering every observed mutant.\ndef solve(kills):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([[1,2],[2,3],[3]]) → 2"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-qa-mutants-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Each list contains mutant IDs caught by one test. Return the smallest number of tests covering every observed mutant.\n\nsolve([[],[]])",
+            "options": [
+              {
+                "id": "0",
+                "text": "0"
+              },
+              {
+                "id": "1",
+                "text": "1"
+              },
+              {
+                "id": "2",
+                "text": "2"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is 0. Enumerate subsets by increasing size and stop at full union. This exact set cover approach is exponential. Use it for small regression suites."
+          },
+          {
+            "id": "eng-qa-mutants-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Each list contains mutant IDs caught by one test. Return the smallest number of tests covering every observed mutant.\n\nReturn the result. Examples and checks\n• solve([[1,2],[2,3],[3]]) → 2\n• solve([[],[]]) → 0\n• solve([[1],[1,2],[2]]) → 1",
+            "starterCode": "def solve(kills):\n    pass",
+            "hints": [
+              "Enumerate subsets by increasing size and stop at full union. This exact set cover approach is exponential. Use it for small regression suites."
+            ],
+            "solution": "def solve(kills):\n    from itertools import combinations\n    all_ids=set().union(*kills)\n    for n in range(len(kills)+1):\n        for group in combinations(kills,n):\n            if set().union(*group)==all_ids: return n",
+            "testCases": [
+              {
+                "description": "solve([[1,2],[2,3],[3]])",
+                "callCode": "actual = solve([[1,2],[2,3],[3]])\nprint(\"OK\" if actual == 2 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "2"
+              },
+              {
+                "description": "solve([[],[]])",
+                "callCode": "actual = solve([[],[]])\nprint(\"OK\" if actual == 0 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0"
+              },
+              {
+                "description": "solve([[1],[1,2],[2]])",
+                "callCode": "actual = solve([[1],[1,2],[2]])\nprint(\"OK\" if actual == 1 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "1"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtitle": "Python labs · 3 levels · Start anywhere"
+  },
+  {
+    "id": "eng-ai",
+    "title": "AI engineering",
+    "icon": "◈",
+    "project": "Structural symbol detector | Split labeled sheets by project before augmentation. Compare template matching with a PyTorch or YOLO detector. Tune thresholds on validation only. Report held-out precision, recall, latency and examples sent for manual review. Version labels, model and configuration.",
+    "open": true,
+    "executor": "pyodide",
+    "lessons": [
+      {
+        "id": "eng-ai-precision",
+        "title": "Basics · Measure false alarms",
+        "xpReward": 25,
+        "projectContribution": "AI engineering",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Precision measures the fraction of detections that are correct. Recall instead divides by all real objects."
+            },
+            {
+              "type": "code",
+              "content": "# Return precision, using zero for no predictions.\ndef solve(tp,fp):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve(3,1) → 0.75"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-ai-precision-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return precision, using zero for no predictions.\n\nsolve(0,0)",
+            "options": [
+              {
+                "id": "0",
+                "text": "0"
+              },
+              {
+                "id": "1",
+                "text": "0.75"
+              },
+              {
+                "id": "2",
+                "text": "1"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is 0. Precision measures the fraction of detections that are correct. Recall instead divides by all real objects."
+          },
+          {
+            "id": "eng-ai-precision-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return precision, using zero for no predictions.\n\nReturn the result. Examples and checks\n• solve(3,1) → 0.75\n• solve(0,0) → 0\n• solve(1,0) → 1",
+            "starterCode": "def solve(tp,fp):\n    pass",
+            "hints": [
+              "Precision measures the fraction of detections that are correct. Recall instead divides by all real objects."
+            ],
+            "solution": "def solve(tp,fp):\n    return tp/(tp+fp) if tp+fp else 0",
+            "testCases": [
+              {
+                "description": "solve(3,1)",
+                "callCode": "actual = solve(3,1)\nprint(\"OK\" if actual == 0.75 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0.75"
+              },
+              {
+                "description": "solve(0,0)",
+                "callCode": "actual = solve(0,0)\nprint(\"OK\" if actual == 0 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0"
+              },
+              {
+                "description": "solve(1,0)",
+                "callCode": "actual = solve(1,0)\nprint(\"OK\" if actual == 1 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-ai-iou",
+        "title": "Applied · Box overlap",
+        "xpReward": 40,
+        "projectContribution": "AI engineering",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Clamp each overlap dimension to zero. Subtract intersection once from summed areas to avoid counting overlap twice."
+            },
+            {
+              "type": "code",
+              "content": "# Return intersection over union of two ordered [left,top,right,bottom] boxes. Use zero for empty union.\ndef solve(a,b):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([0,0,2,2],[0,0,1,2]) → 0.5"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-ai-iou-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return intersection over union of two ordered [left,top,right,bottom] boxes. Use zero for empty union.\n\nsolve([0,0,1,1],[2,2,3,3])",
+            "options": [
+              {
+                "id": "0",
+                "text": "0"
+              },
+              {
+                "id": "1",
+                "text": "0.5"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is 0. Clamp each overlap dimension to zero. Subtract intersection once from summed areas to avoid counting overlap twice."
+          },
+          {
+            "id": "eng-ai-iou-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return intersection over union of two ordered [left,top,right,bottom] boxes. Use zero for empty union.\n\nReturn the result. Examples and checks\n• solve([0,0,2,2],[0,0,1,2]) → 0.5\n• solve([0,0,1,1],[2,2,3,3]) → 0\n• solve([0,0,0,0],[0,0,0,0]) → 0",
+            "starterCode": "def solve(a,b):\n    pass",
+            "hints": [
+              "Clamp each overlap dimension to zero. Subtract intersection once from summed areas to avoid counting overlap twice."
+            ],
+            "solution": "def solve(a,b):\n    w,h=[max(0,min(a[i+2],b[i+2])-max(a[i],b[i])) for i in (0,1)]\n    u=sum((x[2]-x[0])*(x[3]-x[1]) for x in (a,b))-w*h\n    return w*h/u if u else 0",
+            "testCases": [
+              {
+                "description": "solve([0,0,2,2],[0,0,1,2])",
+                "callCode": "actual = solve([0,0,2,2],[0,0,1,2])\nprint(\"OK\" if actual == 0.5 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0.5"
+              },
+              {
+                "description": "solve([0,0,1,1],[2,2,3,3])",
+                "callCode": "actual = solve([0,0,1,1],[2,2,3,3])\nprint(\"OK\" if actual == 0 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0"
+              },
+              {
+                "description": "solve([0,0,0,0],[0,0,0,0])",
+                "callCode": "actual = solve([0,0,0,0],[0,0,0,0])\nprint(\"OK\" if actual == 0 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-ai-threshold",
+        "title": "Advanced · Tune a classifier",
+        "xpReward": 55,
+        "projectContribution": "AI engineering",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "At each cutoff count true positives. F1 equals twice that count divided by predicted positives plus actual positives. Use validation data only."
+            },
+            {
+              "type": "code",
+              "content": "# For (score,0-or-1 label) rows, return the observed threshold maximizing F1 when score at least threshold predicts positive. Break ties upward. Empty input returns None.\ndef solve(rows):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([(9,1),(7,1),(6,0)]) → 7"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-ai-threshold-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. For (score,0-or-1 label) rows, return the observed threshold maximizing F1 when score at least threshold predicts positive. Break ties upward. Empty input returns None.\n\nsolve([(3,0),(5,0)])",
+            "options": [
+              {
+                "id": "0",
+                "text": "5"
+              },
+              {
+                "id": "1",
+                "text": "7"
+              },
+              {
+                "id": "2",
+                "text": "None"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is 5. At each cutoff count true positives. F1 equals twice that count divided by predicted positives plus actual positives. Use validation data only."
+          },
+          {
+            "id": "eng-ai-threshold-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "For (score,0-or-1 label) rows, return the observed threshold maximizing F1 when score at least threshold predicts positive. Break ties upward. Empty input returns None.\n\nReturn the result. Examples and checks\n• solve([(9,1),(7,1),(6,0)]) → 7\n• solve([(3,0),(5,0)]) → 5\n• solve([]) → None",
+            "starterCode": "def solve(rows):\n    pass",
+            "hints": [
+              "At each cutoff count true positives. F1 equals twice that count divided by predicted positives plus actual positives. Use validation data only."
+            ],
+            "solution": "def solve(rows):\n    p=sum(y for s,y in rows)\n    def rank(t):\n        labels=[y for s,y in rows if s>=t]\n        return (2*sum(labels)/(len(labels)+p),t)\n    return max((s for s,y in rows),key=rank,default=None)",
+            "testCases": [
+              {
+                "description": "solve([(9,1),(7,1),(6,0)])",
+                "callCode": "actual = solve([(9,1),(7,1),(6,0)])\nprint(\"OK\" if actual == 7 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "7"
+              },
+              {
+                "description": "solve([(3,0),(5,0)])",
+                "callCode": "actual = solve([(3,0),(5,0)])\nprint(\"OK\" if actual == 5 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "5"
+              },
+              {
+                "description": "solve([])",
+                "callCode": "actual = solve([])\nprint(\"OK\" if actual == None else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "None"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtitle": "Python labs · 3 levels · Start anywhere"
+  },
+  {
+    "id": "eng-graph",
+    "title": "Assembly graphs",
+    "icon": "⌘",
+    "project": "Stair assembly graph | Model installed instances, detail references and superseded revisions as distinct relations. Traverse two flights sharing a detail in NetworkX. Compare totals with a flat baseline and a Neo4j query. Include cyclic references and an isolated landing.",
+    "open": true,
+    "executor": "pyodide",
+    "lessons": [
+      {
+        "id": "eng-graph-degree",
+        "title": "Basics · Find supports",
+        "xpReward": 25,
+        "projectContribution": "Assembly graphs",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Direction encodes meaning. A supports B differs from B supports A. Duplicate references need one neighbor."
+            },
+            {
+              "type": "code",
+              "content": "# Return sorted unique outgoing neighbors of node from directed pairs.\ndef solve(edges,node):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([(1,2),(1,2),(3,1)],1) → [2]"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-graph-degree-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return sorted unique outgoing neighbors of node from directed pairs.\n\nsolve([],1)",
+            "options": [
+              {
+                "id": "0",
+                "text": "[2, 4]"
+              },
+              {
+                "id": "1",
+                "text": "[2]"
+              },
+              {
+                "id": "2",
+                "text": "[]"
+              }
+            ],
+            "correctId": "2",
+            "explanation": "The result is []. Direction encodes meaning. A supports B differs from B supports A. Duplicate references need one neighbor."
+          },
+          {
+            "id": "eng-graph-degree-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return sorted unique outgoing neighbors of node from directed pairs.\n\nReturn the result. Examples and checks\n• solve([(1,2),(1,2),(3,1)],1) → [2]\n• solve([],1) → []\n• solve([(1,4),(1,2)],1) → [2, 4]",
+            "starterCode": "def solve(edges,node):\n    pass",
+            "hints": [
+              "Direction encodes meaning. A supports B differs from B supports A. Duplicate references need one neighbor."
+            ],
+            "solution": "def solve(edges,node):\n    return sorted({b for a,b in edges if a==node})",
+            "testCases": [
+              {
+                "description": "solve([(1,2),(1,2),(3,1)],1)",
+                "callCode": "actual = solve([(1,2),(1,2),(3,1)],1)\nprint(\"OK\" if actual == [2] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[2]"
+              },
+              {
+                "description": "solve([],1)",
+                "callCode": "actual = solve([],1)\nprint(\"OK\" if actual == [] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[]"
+              },
+              {
+                "description": "solve([(1,4),(1,2)],1)",
+                "callCode": "actual = solve([(1,4),(1,2)],1)\nprint(\"OK\" if actual == [2, 4] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[2, 4]"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-graph-walk",
+        "title": "Applied · Trace an assembly",
+        "xpReward": 40,
+        "projectContribution": "Assembly graphs",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Track visited IDs to terminate on cycles and count shared descendants once."
+            },
+            {
+              "type": "code",
+              "content": "# Return sorted reachable nodes including root. g maps nodes to outgoing lists. Missing keys are leaves.\ndef solve(g,root):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve({1:[2,3],2:[3],3:[1]},1) → [1, 2, 3]"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-graph-walk-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return sorted reachable nodes including root. g maps nodes to outgoing lists. Missing keys are leaves.\n\nsolve({},7)",
+            "options": [
+              {
+                "id": "0",
+                "text": "[1, 2, 3]"
+              },
+              {
+                "id": "1",
+                "text": "[1]"
+              },
+              {
+                "id": "2",
+                "text": "[7]"
+              }
+            ],
+            "correctId": "2",
+            "explanation": "The result is [7]. Track visited IDs to terminate on cycles and count shared descendants once."
+          },
+          {
+            "id": "eng-graph-walk-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return sorted reachable nodes including root. g maps nodes to outgoing lists. Missing keys are leaves.\n\nReturn the result. Examples and checks\n• solve({1:[2,3],2:[3],3:[1]},1) → [1, 2, 3]\n• solve({},7) → [7]\n• solve({2:[3]},1) → [1]",
+            "starterCode": "def solve(g,root):\n    pass",
+            "hints": [
+              "Track visited IDs to terminate on cycles and count shared descendants once."
+            ],
+            "solution": "def solve(g,root):\n    seen=set()\n    todo=[root]\n    while todo:\n        n=todo.pop()\n        if n in seen: continue\n        seen.add(n)\n        todo.extend(g.get(n,[]))\n    return sorted(seen)",
+            "testCases": [
+              {
+                "description": "solve({1:[2,3],2:[3],3:[1]},1)",
+                "callCode": "actual = solve({1:[2,3],2:[3],3:[1]},1)\nprint(\"OK\" if actual == [1, 2, 3] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[1, 2, 3]"
+              },
+              {
+                "description": "solve({},7)",
+                "callCode": "actual = solve({},7)\nprint(\"OK\" if actual == [7] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[7]"
+              },
+              {
+                "description": "solve({2:[3]},1)",
+                "callCode": "actual = solve({2:[3]},1)\nprint(\"OK\" if actual == [1] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[1]"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-graph-path",
+        "title": "Advanced · Least-cost evidence path",
+        "xpReward": 55,
+        "projectContribution": "Assembly graphs",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Dijkstra expands the cheapest pending route. A node is settled when popped for the first time. Marking it on insertion can discard a cheaper route."
+            },
+            {
+              "type": "code",
+              "content": "# Return minimum total cost or None if unreachable. Each adjacency list contains (neighbor,nonnegative cost) pairs.\ndef solve(g,start,end):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve({1:[(2,8),(3,1)],3:[(2,2)]},1,2) → 3"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-graph-path-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return minimum total cost or None if unreachable. Each adjacency list contains (neighbor,nonnegative cost) pairs.\n\nsolve({},1,2)",
+            "options": [
+              {
+                "id": "0",
+                "text": "0"
+              },
+              {
+                "id": "1",
+                "text": "3"
+              },
+              {
+                "id": "2",
+                "text": "None"
+              }
+            ],
+            "correctId": "2",
+            "explanation": "The result is None. Dijkstra expands the cheapest pending route. A node is settled when popped for the first time. Marking it on insertion can discard a cheaper route."
+          },
+          {
+            "id": "eng-graph-path-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return minimum total cost or None if unreachable. Each adjacency list contains (neighbor,nonnegative cost) pairs.\n\nReturn the result. Examples and checks\n• solve({1:[(2,8),(3,1)],3:[(2,2)]},1,2) → 3\n• solve({},1,2) → None\n• solve({},1,1) → 0",
+            "starterCode": "def solve(g,start,end):\n    pass",
+            "hints": [
+              "Dijkstra expands the cheapest pending route. A node is settled when popped for the first time. Marking it on insertion can discard a cheaper route."
+            ],
+            "solution": "def solve(g,start,end):\n    import heapq\n    q=[(0,start)]\n    seen=set()\n    while q:\n        d,n=heapq.heappop(q)\n        if n in seen: continue\n        if n==end: return d\n        seen.add(n)\n        for v,w in g.get(n,[]): heapq.heappush(q,(d+w,v))",
+            "testCases": [
+              {
+                "description": "solve({1:[(2,8),(3,1)],3:[(2,2)]},1,2)",
+                "callCode": "actual = solve({1:[(2,8),(3,1)],3:[(2,2)]},1,2)\nprint(\"OK\" if actual == 3 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "3"
+              },
+              {
+                "description": "solve({},1,2)",
+                "callCode": "actual = solve({},1,2)\nprint(\"OK\" if actual == None else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "None"
+              },
+              {
+                "description": "solve({},1,1)",
+                "callCode": "actual = solve({},1,1)\nprint(\"OK\" if actual == 0 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtitle": "Python labs · 3 levels · Start anywhere"
+  },
+  {
+    "id": "eng-py",
+    "title": "Production Python",
+    "icon": "🐍",
+    "project": "Parallel sheet pipeline | Stream sheet IDs with a generator. Validate records using Pydantic and define a Protocol for readers. Use a context manager per PDF. Compare serial, NumPy and process-pool runs using cProfile and tracemalloc. Bound async uploads. Verify identical output before trying Numba or Cython.",
+    "open": true,
+    "executor": "pyodide",
+    "lessons": [
+      {
+        "id": "eng-py-stream",
+        "title": "Basics · Consume an iterator",
+        "xpReward": 25,
+        "projectContribution": "Production Python",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Generators yield on demand. next(iterator, default) avoids materializing every sheet."
+            },
+            {
+              "type": "code",
+              "content": "# Return the first positive value or None. Stop immediately on success.\ndef solve(rows):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve(iter([-1,4,5])) → 4"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-py-stream-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return the first positive value or None. Stop immediately on success.\n\nsolve(iter([]))",
+            "options": [
+              {
+                "id": "0",
+                "text": "1"
+              },
+              {
+                "id": "1",
+                "text": "4"
+              },
+              {
+                "id": "2",
+                "text": "None"
+              }
+            ],
+            "correctId": "2",
+            "explanation": "The result is None. Generators yield on demand. next(iterator, default) avoids materializing every sheet."
+          },
+          {
+            "id": "eng-py-stream-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return the first positive value or None. Stop immediately on success.\n\nReturn the result. Examples and checks\n• solve(iter([-1,4,5])) → 4\n• solve(iter([])) → None\n• solve((1//i for i in [1,0])) → 1",
+            "starterCode": "def solve(rows):\n    pass",
+            "hints": [
+              "Generators yield on demand. next(iterator, default) avoids materializing every sheet."
+            ],
+            "solution": "def solve(rows):\n    return next((v for v in rows if v>0),None)",
+            "testCases": [
+              {
+                "description": "solve(iter([-1,4,5]))",
+                "callCode": "actual = solve(iter([-1,4,5]))\nprint(\"OK\" if actual == 4 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "4"
+              },
+              {
+                "description": "solve(iter([]))",
+                "callCode": "actual = solve(iter([]))\nprint(\"OK\" if actual == None else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "None"
+              },
+              {
+                "description": "solve((1//i for i in [1,0]))",
+                "callCode": "actual = solve((1//i for i in [1,0]))\nprint(\"OK\" if actual == 1 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-py-batch",
+        "title": "Applied · Bound memory",
+        "xpReward": 40,
+        "projectContribution": "Production Python",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "itertools.islice consumes one chunk at a time. A generator with yield suspends between chunks. For this exercise return the chunks as a list for grading."
+            },
+            {
+              "type": "code",
+              "content": "# Return consecutive lists of n items from an iterator including any short tail. n is positive.\ndef solve(rows,n):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve(iter(range(5)),2) → [[0, 1], [2, 3], [4]]"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-py-batch-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return consecutive lists of n items from an iterator including any short tail. n is positive.\n\nsolve(iter([]),3)",
+            "options": [
+              {
+                "id": "0",
+                "text": "[[0, 1], [2, 3], [4]]"
+              },
+              {
+                "id": "1",
+                "text": "[[1]]"
+              },
+              {
+                "id": "2",
+                "text": "[]"
+              }
+            ],
+            "correctId": "2",
+            "explanation": "The result is []. itertools.islice consumes one chunk at a time. A generator with yield suspends between chunks. For this exercise return the chunks as a list for grading."
+          },
+          {
+            "id": "eng-py-batch-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return consecutive lists of n items from an iterator including any short tail. n is positive.\n\nReturn the result. Examples and checks\n• solve(iter(range(5)),2) → [[0, 1], [2, 3], [4]]\n• solve(iter([]),3) → []\n• solve(iter([1]),4) → [[1]]",
+            "starterCode": "def solve(rows,n):\n    pass",
+            "hints": [
+              "itertools.islice consumes one chunk at a time. A generator with yield suspends between chunks. For this exercise return the chunks as a list for grading."
+            ],
+            "solution": "def solve(rows,n):\n    from itertools import islice\n    def chunks():\n        while batch:=list(islice(rows,n)): yield batch\n    return list(chunks())",
+            "testCases": [
+              {
+                "description": "solve(iter(range(5)),2)",
+                "callCode": "actual = solve(iter(range(5)),2)\nprint(\"OK\" if actual == [[0, 1], [2, 3], [4]] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[[0, 1], [2, 3], [4]]"
+              },
+              {
+                "description": "solve(iter([]),3)",
+                "callCode": "actual = solve(iter([]),3)\nprint(\"OK\" if actual == [] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[]"
+              },
+              {
+                "description": "solve(iter([1]),4)",
+                "callCode": "actual = solve(iter([1]),4)\nprint(\"OK\" if actual == [[1]] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[[1]]"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-py-cache",
+        "title": "Advanced · Memoize repeated extraction",
+        "xpReward": 55,
+        "projectContribution": "Production Python",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "A per-run dictionary bounds cache lifetime. Test membership explicitly because a cached null result is meaningful."
+            },
+            {
+              "type": "code",
+              "content": "# Return values in input order. Call read once per distinct ID, including when it returns None.\ndef solve(read,ids):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve(lambda k:k*2,[2,1,2]) → [4, 2, 4]"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-py-cache-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return values in input order. Call read once per distinct ID, including when it returns None.\n\nsolve(lambda k,it=iter([None]):next(it),[1,1])",
+            "options": [
+              {
+                "id": "0",
+                "text": "[4, 2, 4]"
+              },
+              {
+                "id": "1",
+                "text": "[None, None]"
+              },
+              {
+                "id": "2",
+                "text": "[]"
+              }
+            ],
+            "correctId": "1",
+            "explanation": "The result is [None, None]. A per-run dictionary bounds cache lifetime. Test membership explicitly because a cached null result is meaningful."
+          },
+          {
+            "id": "eng-py-cache-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return values in input order. Call read once per distinct ID, including when it returns None.\n\nReturn the result. Examples and checks\n• solve(lambda k:k*2,[2,1,2]) → [4, 2, 4]\n• solve(lambda k,it=iter([None]):next(it),[1,1]) → [None, None]\n• solve(str,[]) → []",
+            "starterCode": "def solve(read,ids):\n    pass",
+            "hints": [
+              "A per-run dictionary bounds cache lifetime. Test membership explicitly because a cached null result is meaningful."
+            ],
+            "solution": "def solve(read,ids):\n    cache={}\n    for k in ids:\n        if k not in cache: cache[k]=read(k)\n    return [cache[k] for k in ids]",
+            "testCases": [
+              {
+                "description": "solve(lambda k:k*2,[2,1,2])",
+                "callCode": "actual = solve(lambda k:k*2,[2,1,2])\nprint(\"OK\" if actual == [4, 2, 4] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[4, 2, 4]"
+              },
+              {
+                "description": "solve(lambda k,it=iter([None]):next(it),[1,1])",
+                "callCode": "actual = solve(lambda k,it=iter([None]):next(it),[1,1])\nprint(\"OK\" if actual == [None, None] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[None, None]"
+              },
+              {
+                "description": "solve(str,[])",
+                "callCode": "actual = solve(str,[])\nprint(\"OK\" if actual == [] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[]"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtitle": "Python labs · 3 levels · Start anywhere"
+  },
+  {
+    "id": "eng-data",
+    "title": "Data engineering and SQL",
+    "icon": "▤",
+    "project": "Revision comparison | Load two snapshots into SQLite with project, sheet, member ID, revision and quantity. Use ROW_NUMBER per identity to select latest rows. Compare snapshots with joins, preserving deletions. Reimport the same file twice and prove totals stay fixed.",
+    "open": true,
+    "executor": "pyodide",
+    "lessons": [
+      {
+        "id": "eng-data-group",
+        "title": "Basics · Group quantities",
+        "xpReward": 25,
+        "projectContribution": "Data engineering and SQL",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "SQL GROUP BY partitions rows before SUM. A dictionary implements the same reduction."
+            },
+            {
+              "type": "code",
+              "content": "# Return a dictionary summing quantities by mark from (mark,quantity) pairs.\ndef solve(rows):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([(\"A\",2),(\"A\",3)]) → {'A': 5}"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-data-group-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return a dictionary summing quantities by mark from (mark,quantity) pairs.\n\nsolve([])",
+            "options": [
+              {
+                "id": "0",
+                "text": "{&#x27;A&#x27;: 5}"
+              },
+              {
+                "id": "1",
+                "text": "{1: 0, 2: 1}"
+              },
+              {
+                "id": "2",
+                "text": "{}"
+              }
+            ],
+            "correctId": "2",
+            "explanation": "The result is {}. SQL GROUP BY partitions rows before SUM. A dictionary implements the same reduction."
+          },
+          {
+            "id": "eng-data-group-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return a dictionary summing quantities by mark from (mark,quantity) pairs.\n\nReturn the result. Examples and checks\n• solve([(\"A\",2),(\"A\",3)]) → {'A': 5}\n• solve([]) → {}\n• solve([(1,0),(2,1)]) → {1: 0, 2: 1}",
+            "starterCode": "def solve(rows):\n    pass",
+            "hints": [
+              "SQL GROUP BY partitions rows before SUM. A dictionary implements the same reduction."
+            ],
+            "solution": "def solve(rows):\n    out={}\n    for k,q in rows: out[k]=out.get(k,0)+q\n    return out",
+            "testCases": [
+              {
+                "description": "solve([(\"A\",2),(\"A\",3)])",
+                "callCode": "actual = solve([(\"A\",2),(\"A\",3)])\nprint(\"OK\" if actual == {'A': 5} else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "{'A': 5}"
+              },
+              {
+                "description": "solve([])",
+                "callCode": "actual = solve([])\nprint(\"OK\" if actual == {} else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "{}"
+              },
+              {
+                "description": "solve([(1,0),(2,1)])",
+                "callCode": "actual = solve([(1,0),(2,1)])\nprint(\"OK\" if actual == {1: 0, 2: 1} else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "{1: 0, 2: 1}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-data-latest",
+        "title": "Applied · Resolve revisions",
+        "xpReward": 40,
+        "projectContribution": "Data engineering and SQL",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Arrival order is unreliable. Rank by revision within each identity, just as a SQL window function partitions rows."
+            },
+            {
+              "type": "code",
+              "content": "# Return ID to value for the highest numeric revision per ID. Rows are (ID,revision,value) with unique ID/revision pairs.\ndef solve(rows):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([(1,3,9),(1,1,4)]) → {1: 9}"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-data-latest-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return ID to value for the highest numeric revision per ID. Rows are (ID,revision,value) with unique ID/revision pairs.\n\nsolve([])",
+            "options": [
+              {
+                "id": "0",
+                "text": "{1: 4, 2: 0}"
+              },
+              {
+                "id": "1",
+                "text": "{1: 9}"
+              },
+              {
+                "id": "2",
+                "text": "{}"
+              }
+            ],
+            "correctId": "2",
+            "explanation": "The result is {}. Arrival order is unreliable. Rank by revision within each identity, just as a SQL window function partitions rows."
+          },
+          {
+            "id": "eng-data-latest-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return ID to value for the highest numeric revision per ID. Rows are (ID,revision,value) with unique ID/revision pairs.\n\nReturn the result. Examples and checks\n• solve([(1,3,9),(1,1,4)]) → {1: 9}\n• solve([]) → {}\n• solve([(2,1,0),(1,2,4)]) → {1: 4, 2: 0}",
+            "starterCode": "def solve(rows):\n    pass",
+            "hints": [
+              "Arrival order is unreliable. Rank by revision within each identity, just as a SQL window function partitions rows."
+            ],
+            "solution": "def solve(rows):\n    return {k:v for k,r,v in sorted(rows,key=lambda x:x[1])}",
+            "testCases": [
+              {
+                "description": "solve([(1,3,9),(1,1,4)])",
+                "callCode": "actual = solve([(1,3,9),(1,1,4)])\nprint(\"OK\" if actual == {1: 9} else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "{1: 9}"
+              },
+              {
+                "description": "solve([])",
+                "callCode": "actual = solve([])\nprint(\"OK\" if actual == {} else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "{}"
+              },
+              {
+                "description": "solve([(2,1,0),(1,2,4)])",
+                "callCode": "actual = solve([(2,1,0),(1,2,4)])\nprint(\"OK\" if actual == {1: 4, 2: 0} else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "{1: 4, 2: 0}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-data-diff",
+        "title": "Advanced · Reconcile snapshots",
+        "xpReward": 55,
+        "projectContribution": "Data engineering and SQL",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "A full outer comparison needs the union of keys. A missing row differs from a present row with zero quantity."
+            },
+            {
+              "type": "code",
+              "content": "# Return three sorted ID lists for additions, removals and changed values in two dictionaries, in that order.\ndef solve(old,new):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve({1:0,2:3},{2:4,3:0}) → [[3], [1], [2]]"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-data-diff-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return three sorted ID lists for additions, removals and changed values in two dictionaries, in that order.\n\nsolve({},{})",
+            "options": [
+              {
+                "id": "0",
+                "text": "[[3], [1], [2]]"
+              },
+              {
+                "id": "1",
+                "text": "[[], [], []]"
+              }
+            ],
+            "correctId": "1",
+            "explanation": "The result is [[], [], []]. A full outer comparison needs the union of keys. A missing row differs from a present row with zero quantity."
+          },
+          {
+            "id": "eng-data-diff-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return three sorted ID lists for additions, removals and changed values in two dictionaries, in that order.\n\nReturn the result. Examples and checks\n• solve({1:0,2:3},{2:4,3:0}) → [[3], [1], [2]]\n• solve({},{}) → [[], [], []]\n• solve({1:2},{1:2}) → [[], [], []]",
+            "starterCode": "def solve(old,new):\n    pass",
+            "hints": [
+              "A full outer comparison needs the union of keys. A missing row differs from a present row with zero quantity."
+            ],
+            "solution": "def solve(old,new):\n    return [sorted(new.keys()-old.keys()),sorted(old.keys()-new.keys()),sorted(k for k in old.keys() & new.keys() if old[k]!=new[k])]",
+            "testCases": [
+              {
+                "description": "solve({1:0,2:3},{2:4,3:0})",
+                "callCode": "actual = solve({1:0,2:3},{2:4,3:0})\nprint(\"OK\" if actual == [[3], [1], [2]] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[[3], [1], [2]]"
+              },
+              {
+                "description": "solve({},{})",
+                "callCode": "actual = solve({},{})\nprint(\"OK\" if actual == [[], [], []] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[[], [], []]"
+              },
+              {
+                "description": "solve({1:2},{1:2})",
+                "callCode": "actual = solve({1:2},{1:2})\nprint(\"OK\" if actual == [[], [], []] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[[], [], []]"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtitle": "Python labs · 3 levels · Start anywhere"
+  },
+  {
+    "id": "eng-jobs",
+    "title": "Distributed systems",
+    "icon": "⇄",
+    "project": "Reliable workers | Send the same sheet job twice and interrupt a worker after persistence but before acknowledgement. Use durable idempotency keys and atomic writes. Verify one result after replay and quarantine repeated failures.",
+    "open": true,
+    "executor": "pyodide",
+    "lessons": [
+      {
+        "id": "eng-jobs-unique",
+        "title": "Basics · Replay protection",
+        "xpReward": 25,
+        "projectContribution": "Distributed systems",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Delivery can repeat. An insertion-ordered dictionary remembers which IDs already arrived."
+            },
+            {
+              "type": "code",
+              "content": "# Return unique job IDs in first-seen order.\ndef solve(ids):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([2,1,2]) → [2, 1]"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-jobs-unique-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return unique job IDs in first-seen order.\n\nsolve([])",
+            "options": [
+              {
+                "id": "0",
+                "text": "[1]"
+              },
+              {
+                "id": "1",
+                "text": "[2, 1]"
+              },
+              {
+                "id": "2",
+                "text": "[]"
+              }
+            ],
+            "correctId": "2",
+            "explanation": "The result is []. Delivery can repeat. An insertion-ordered dictionary remembers which IDs already arrived."
+          },
+          {
+            "id": "eng-jobs-unique-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return unique job IDs in first-seen order.\n\nReturn the result. Examples and checks\n• solve([2,1,2]) → [2, 1]\n• solve([]) → []\n• solve([1,1]) → [1]",
+            "starterCode": "def solve(ids):\n    pass",
+            "hints": [
+              "Delivery can repeat. An insertion-ordered dictionary remembers which IDs already arrived."
+            ],
+            "solution": "def solve(ids):\n    return list(dict.fromkeys(ids))",
+            "testCases": [
+              {
+                "description": "solve([2,1,2])",
+                "callCode": "actual = solve([2,1,2])\nprint(\"OK\" if actual == [2, 1] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[2, 1]"
+              },
+              {
+                "description": "solve([])",
+                "callCode": "actual = solve([])\nprint(\"OK\" if actual == [] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[]"
+              },
+              {
+                "description": "solve([1,1])",
+                "callCode": "actual = solve([1,1])\nprint(\"OK\" if actual == [1] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[1]"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-jobs-retry",
+        "title": "Applied · Retry budget",
+        "xpReward": 40,
+        "projectContribution": "Distributed systems",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Capping exponential backoff bounds individual waits. Real fleets add random jitter to avoid synchronized retries."
+            },
+            {
+              "type": "code",
+              "content": "# Return n retry delays starting at one second, doubling up to positive cap.\ndef solve(n,cap):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve(5,5) → [1, 2, 4, 5, 5]"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-jobs-retry-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return n retry delays starting at one second, doubling up to positive cap.\n\nsolve(0,3)",
+            "options": [
+              {
+                "id": "0",
+                "text": "[1, 1]"
+              },
+              {
+                "id": "1",
+                "text": "[1, 2, 4, 5, 5]"
+              },
+              {
+                "id": "2",
+                "text": "[]"
+              }
+            ],
+            "correctId": "2",
+            "explanation": "The result is []. Capping exponential backoff bounds individual waits. Real fleets add random jitter to avoid synchronized retries."
+          },
+          {
+            "id": "eng-jobs-retry-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return n retry delays starting at one second, doubling up to positive cap.\n\nReturn the result. Examples and checks\n• solve(5,5) → [1, 2, 4, 5, 5]\n• solve(0,3) → []\n• solve(2,1) → [1, 1]",
+            "starterCode": "def solve(n,cap):\n    pass",
+            "hints": [
+              "Capping exponential backoff bounds individual waits. Real fleets add random jitter to avoid synchronized retries."
+            ],
+            "solution": "def solve(n,cap):\n    return [min(2**i,cap) for i in range(n)]",
+            "testCases": [
+              {
+                "description": "solve(5,5)",
+                "callCode": "actual = solve(5,5)\nprint(\"OK\" if actual == [1, 2, 4, 5, 5] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[1, 2, 4, 5, 5]"
+              },
+              {
+                "description": "solve(0,3)",
+                "callCode": "actual = solve(0,3)\nprint(\"OK\" if actual == [] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[]"
+              },
+              {
+                "description": "solve(2,1)",
+                "callCode": "actual = solve(2,1)\nprint(\"OK\" if actual == [1, 1] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[1, 1]"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-jobs-clock",
+        "title": "Advanced · Order concurrent edits",
+        "xpReward": 55,
+        "projectContribution": "Distributed systems",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "A clock precedes another when all counters are no larger and at least one is smaller. Mixed directions indicate independent edits requiring reconciliation."
+            },
+            {
+              "type": "code",
+              "content": "# Compare equal-length vector clocks. Return equal, before, after or concurrent for a relative to b.\ndef solve(a,b):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([1,0],[0,1]) → 'concurrent'"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-jobs-clock-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Compare equal-length vector clocks. Return equal, before, after or concurrent for a relative to b.\n\nsolve([1],[1])",
+            "options": [
+              {
+                "id": "0",
+                "text": "&#x27;after&#x27;"
+              },
+              {
+                "id": "1",
+                "text": "&#x27;before&#x27;"
+              },
+              {
+                "id": "2",
+                "text": "&#x27;concurrent&#x27;"
+              },
+              {
+                "id": "3",
+                "text": "&#x27;equal&#x27;"
+              }
+            ],
+            "correctId": "3",
+            "explanation": "The result is 'equal'. A clock precedes another when all counters are no larger and at least one is smaller. Mixed directions indicate independent edits requiring reconciliation."
+          },
+          {
+            "id": "eng-jobs-clock-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Compare equal-length vector clocks. Return equal, before, after or concurrent for a relative to b.\n\nReturn the result. Examples and checks\n• solve([1,0],[0,1]) → 'concurrent'\n• solve([1],[1]) → 'equal'\n• solve([1,0],[1,2]) → 'before'\n• solve([2],[1]) → 'after'",
+            "starterCode": "def solve(a,b):\n    pass",
+            "hints": [
+              "A clock precedes another when all counters are no larger and at least one is smaller. Mixed directions indicate independent edits requiring reconciliation."
+            ],
+            "solution": "def solve(a,b):\n    lt=any(x<y for x,y in zip(a,b))\n    gt=any(x>y for x,y in zip(a,b))\n    return \"concurrent\" if lt and gt else \"before\" if lt else \"after\" if gt else \"equal\"",
+            "testCases": [
+              {
+                "description": "solve([1,0],[0,1])",
+                "callCode": "actual = solve([1,0],[0,1])\nprint(\"OK\" if actual == 'concurrent' else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "'concurrent'"
+              },
+              {
+                "description": "solve([1],[1])",
+                "callCode": "actual = solve([1],[1])\nprint(\"OK\" if actual == 'equal' else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "'equal'"
+              },
+              {
+                "description": "solve([1,0],[1,2])",
+                "callCode": "actual = solve([1,0],[1,2])\nprint(\"OK\" if actual == 'before' else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "'before'"
+              },
+              {
+                "description": "solve([2],[1])",
+                "callCode": "actual = solve([2],[1])\nprint(\"OK\" if actual == 'after' else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "'after'"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtitle": "Python labs · 3 levels · Start anywhere"
+  },
+  {
+    "id": "eng-tenant",
+    "title": "Tenant isolation",
+    "icon": "⊙",
+    "project": "Multi-tenant extraction | In a disposable database create two tenants with overlapping document IDs. Enforce row policies on reads and writes. Test under the application role. Check caches, exports and background jobs using the same negative fixtures. Require zero cross-tenant results.",
+    "open": true,
+    "executor": "pyodide",
+    "lessons": [
+      {
+        "id": "eng-tenant-scope",
+        "title": "Basics · Scope a read",
+        "xpReward": 25,
+        "projectContribution": "Tenant isolation",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Derive the caller from authenticated context. Missing identity must deny access even when a row has a missing owner."
+            },
+            {
+              "type": "code",
+              "content": "# Return matching IDs in order from (tenant,id) rows. None as caller returns an empty list.\ndef solve(tenant,rows):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve(1,[(1,3),(2,4)]) → [3]"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-tenant-scope-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return matching IDs in order from (tenant,id) rows. None as caller returns an empty list.\n\nsolve(None,[(None,1)])",
+            "options": [
+              {
+                "id": "0",
+                "text": "[3]"
+              },
+              {
+                "id": "1",
+                "text": "[]"
+              }
+            ],
+            "correctId": "1",
+            "explanation": "The result is []. Derive the caller from authenticated context. Missing identity must deny access even when a row has a missing owner."
+          },
+          {
+            "id": "eng-tenant-scope-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return matching IDs in order from (tenant,id) rows. None as caller returns an empty list.\n\nReturn the result. Examples and checks\n• solve(1,[(1,3),(2,4)]) → [3]\n• solve(None,[(None,1)]) → []\n• solve(2,[]) → []",
+            "starterCode": "def solve(tenant,rows):\n    pass",
+            "hints": [
+              "Derive the caller from authenticated context. Missing identity must deny access even when a row has a missing owner."
+            ],
+            "solution": "def solve(tenant,rows):\n    return [i for t,i in rows if tenant is not None and t==tenant]",
+            "testCases": [
+              {
+                "description": "solve(1,[(1,3),(2,4)])",
+                "callCode": "actual = solve(1,[(1,3),(2,4)])\nprint(\"OK\" if actual == [3] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[3]"
+              },
+              {
+                "description": "solve(None,[(None,1)])",
+                "callCode": "actual = solve(None,[(None,1)])\nprint(\"OK\" if actual == [] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[]"
+              },
+              {
+                "description": "solve(2,[])",
+                "callCode": "actual = solve(2,[])\nprint(\"OK\" if actual == [] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[]"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-tenant-keys",
+        "title": "Applied · Partition a cache",
+        "xpReward": 40,
+        "projectContribution": "Tenant isolation",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "A document ID alone can collide across tenants. Structured keys also avoid ambiguous delimiter concatenation."
+            },
+            {
+              "type": "code",
+              "content": "# Return a tuple preserving all three fields or None if any is missing (None).\ndef solve(tenant,doc,revision):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve(1,2,0) → (1, 2, 0)"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-tenant-keys-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return a tuple preserving all three fields or None if any is missing (None).\n\nsolve(None,2,1)",
+            "options": [
+              {
+                "id": "0",
+                "text": "(1, 2, 0)"
+              },
+              {
+                "id": "1",
+                "text": "None"
+              }
+            ],
+            "correctId": "1",
+            "explanation": "The result is None. A document ID alone can collide across tenants. Structured keys also avoid ambiguous delimiter concatenation."
+          },
+          {
+            "id": "eng-tenant-keys-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return a tuple preserving all three fields or None if any is missing (None).\n\nReturn the result. Examples and checks\n• solve(1,2,0) → (1, 2, 0)\n• solve(None,2,1) → None\n• solve(1,None,1) → None",
+            "starterCode": "def solve(tenant,doc,revision):\n    pass",
+            "hints": [
+              "A document ID alone can collide across tenants. Structured keys also avoid ambiguous delimiter concatenation."
+            ],
+            "solution": "def solve(tenant,doc,revision):\n    k=(tenant,doc,revision)\n    return None if None in k else k",
+            "testCases": [
+              {
+                "description": "solve(1,2,0)",
+                "callCode": "actual = solve(1,2,0)\nprint(\"OK\" if actual == (1, 2, 0) else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "(1, 2, 0)"
+              },
+              {
+                "description": "solve(None,2,1)",
+                "callCode": "actual = solve(None,2,1)\nprint(\"OK\" if actual == None else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "None"
+              },
+              {
+                "description": "solve(1,None,1)",
+                "callCode": "actual = solve(1,None,1)\nprint(\"OK\" if actual == None else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "None"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-tenant-policy",
+        "title": "Advanced · Evaluate inherited permissions",
+        "xpReward": 55,
+        "projectContribution": "Tenant isolation",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Collect effective roles with a visited set. Aggregate decisions before granting because a later ancestor can veto access."
+            },
+            {
+              "type": "code",
+              "content": "# Follow parent roles recursively, including cycles. rules maps roles to allow or deny. Return True only with an explicit allow and no reachable deny.\ndef solve(roles,parents,rules):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([1],{1:[2],2:[1]},{2:\"allow\"}) → True"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-tenant-policy-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Follow parent roles recursively, including cycles. rules maps roles to allow or deny. Return True only with an explicit allow and no reachable deny.\n\nsolve([1],{1:[2]},{1:&quot;allow&quot;,2:&quot;deny&quot;})",
+            "options": [
+              {
+                "id": "0",
+                "text": "False"
+              },
+              {
+                "id": "1",
+                "text": "True"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is False. Collect effective roles with a visited set. Aggregate decisions before granting because a later ancestor can veto access."
+          },
+          {
+            "id": "eng-tenant-policy-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Follow parent roles recursively, including cycles. rules maps roles to allow or deny. Return True only with an explicit allow and no reachable deny.\n\nReturn the result. Examples and checks\n• solve([1],{1:[2],2:[1]},{2:\"allow\"}) → True\n• solve([1],{1:[2]},{1:\"allow\",2:\"deny\"}) → False\n• solve([],{},{}) → False",
+            "starterCode": "def solve(roles,parents,rules):\n    pass",
+            "hints": [
+              "Collect effective roles with a visited set. Aggregate decisions before granting because a later ancestor can veto access."
+            ],
+            "solution": "def solve(roles,parents,rules):\n    todo=list(roles)\n    seen=set()\n    while todo:\n        r=todo.pop()\n        if r in seen: continue\n        seen.add(r)\n        todo.extend(parents.get(r,[]))\n    v={rules.get(r) for r in seen}\n    return \"allow\" in v and \"deny\" not in v",
+            "testCases": [
+              {
+                "description": "solve([1],{1:[2],2:[1]},{2:\"allow\"})",
+                "callCode": "actual = solve([1],{1:[2],2:[1]},{2:\"allow\"})\nprint(\"OK\" if actual == True else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "True"
+              },
+              {
+                "description": "solve([1],{1:[2]},{1:\"allow\",2:\"deny\"})",
+                "callCode": "actual = solve([1],{1:[2]},{1:\"allow\",2:\"deny\"})\nprint(\"OK\" if actual == False else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "False"
+              },
+              {
+                "description": "solve([],{},{})",
+                "callCode": "actual = solve([],{},{})\nprint(\"OK\" if actual == False else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "False"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtitle": "Python labs · 3 levels · Start anywhere"
+  },
+  {
+    "id": "eng-bim",
+    "title": "3D graphics and BIM",
+    "icon": "◇",
+    "project": "Reconstruct steel | Match plan endpoints to elevation levels. Convert units, extrude a section with Trimesh and export IFC with IfcOpenShell. Reopen and compare member count, IDs and bounds. Leave ambiguous elevations unresolved. Reproduce the transform in a vertex shader.",
+    "open": true,
+    "executor": "pyodide",
+    "lessons": [
+      {
+        "id": "eng-bim-lift",
+        "title": "Basics · Lift a plan point",
+        "xpReward": 25,
+        "projectContribution": "3D graphics and BIM",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "A plan discards height. Supply elevation from a verified level datum. Keep all axes in matching units."
+            },
+            {
+              "type": "code",
+              "content": "# Return an XYZ list at elevation z.\ndef solve(xy,z):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([2,3],8) → [2, 3, 8]"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-bim-lift-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return an XYZ list at elevation z.\n\nsolve([0,0],0)",
+            "options": [
+              {
+                "id": "0",
+                "text": "[-1, 2, -3]"
+              },
+              {
+                "id": "1",
+                "text": "[0, 0, 0]"
+              },
+              {
+                "id": "2",
+                "text": "[2, 3, 8]"
+              }
+            ],
+            "correctId": "1",
+            "explanation": "The result is [0, 0, 0]. A plan discards height. Supply elevation from a verified level datum. Keep all axes in matching units."
+          },
+          {
+            "id": "eng-bim-lift-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return an XYZ list at elevation z.\n\nReturn the result. Examples and checks\n• solve([2,3],8) → [2, 3, 8]\n• solve([0,0],0) → [0, 0, 0]\n• solve([-1,2],-3) → [-1, 2, -3]",
+            "starterCode": "def solve(xy,z):\n    pass",
+            "hints": [
+              "A plan discards height. Supply elevation from a verified level datum. Keep all axes in matching units."
+            ],
+            "solution": "def solve(xy,z):\n    return [*xy,z]",
+            "testCases": [
+              {
+                "description": "solve([2,3],8)",
+                "callCode": "actual = solve([2,3],8)\nprint(\"OK\" if actual == [2, 3, 8] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[2, 3, 8]"
+              },
+              {
+                "description": "solve([0,0],0)",
+                "callCode": "actual = solve([0,0],0)\nprint(\"OK\" if actual == [0, 0, 0] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[0, 0, 0]"
+              },
+              {
+                "description": "solve([-1,2],-3)",
+                "callCode": "actual = solve([-1,2],-3)\nprint(\"OK\" if actual == [-1, 2, -3] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[-1, 2, -3]"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-bim-rotate",
+        "title": "Applied · Place a local object",
+        "xpReward": 40,
+        "projectContribution": "3D graphics and BIM",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "A quarter turn maps (x,y) to (−y,x). Translation comes last because the offset is in world coordinates."
+            },
+            {
+              "type": "code",
+              "content": "# Rotate XY 90 degrees counterclockwise about the origin then add XY offset. Return a list.\ndef solve(p,offset):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([1,0],[2,3]) → [2, 4]"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-bim-rotate-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Rotate XY 90 degrees counterclockwise about the origin then add XY offset. Return a list.\n\nsolve([0,2],[0,0])",
+            "options": [
+              {
+                "id": "0",
+                "text": "[-2, 0]"
+              },
+              {
+                "id": "1",
+                "text": "[2, 4]"
+              },
+              {
+                "id": "2",
+                "text": "[4, 5]"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is [-2, 0]. A quarter turn maps (x,y) to (−y,x). Translation comes last because the offset is in world coordinates."
+          },
+          {
+            "id": "eng-bim-rotate-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Rotate XY 90 degrees counterclockwise about the origin then add XY offset. Return a list.\n\nReturn the result. Examples and checks\n• solve([1,0],[2,3]) → [2, 4]\n• solve([0,2],[0,0]) → [-2, 0]\n• solve([0,0],[4,5]) → [4, 5]",
+            "starterCode": "def solve(p,offset):\n    pass",
+            "hints": [
+              "A quarter turn maps (x,y) to (−y,x). Translation comes last because the offset is in world coordinates."
+            ],
+            "solution": "def solve(p,offset):\n    x,y=p\n    a,b=offset\n    return [a-y,b+x]",
+            "testCases": [
+              {
+                "description": "solve([1,0],[2,3])",
+                "callCode": "actual = solve([1,0],[2,3])\nprint(\"OK\" if actual == [2, 4] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[2, 4]"
+              },
+              {
+                "description": "solve([0,2],[0,0])",
+                "callCode": "actual = solve([0,2],[0,0])\nprint(\"OK\" if actual == [-2, 0] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[-2, 0]"
+              },
+              {
+                "description": "solve([0,0],[4,5])",
+                "callCode": "actual = solve([0,0],[4,5])\nprint(\"OK\" if actual == [4, 5] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[4, 5]"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-bim-matrix",
+        "title": "Advanced · Compose nested placements",
+        "xpReward": 55,
+        "projectContribution": "3D graphics and BIM",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "With column vectors, parent A times child B applies B first. Each output entry is the dot product of one row and one column. Homogeneous coordinates carry translation in the last column."
+            },
+            {
+              "type": "code",
+              "content": "# Return the 4 by 4 matrix product A times B as nested lists.\ndef solve(a,b):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([[2, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]],[[1, 0, 0, 3], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]) → [[2, 0, 0, 6], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-bim-matrix-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return the 4 by 4 matrix product A times B as nested lists.\n\nsolve([[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]],[[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]])",
+            "options": [
+              {
+                "id": "0",
+                "text": "[[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]"
+              },
+              {
+                "id": "1",
+                "text": "[[2, 0, 0, 6], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]"
+              },
+              {
+                "id": "2",
+                "text": "[[8, 8, 8, 8], [8, 8, 8, 8], [8, 8, 8, 8], [8, 8, 8, 8]]"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]. With column vectors, parent A times child B applies B first. Each output entry is the dot product of one row and one column. Homogeneous coordinates carry translation in the last column."
+          },
+          {
+            "id": "eng-bim-matrix-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return the 4 by 4 matrix product A times B as nested lists.\n\nReturn the result. Examples and checks\n• solve([[2, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]],[[1, 0, 0, 3], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]) → [[2, 0, 0, 6], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]\n• solve([[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]],[[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]]) → [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]\n• solve([[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]],[[2, 2, 2, 2], [2, 2, 2, 2], [2, 2, 2, 2], [2, 2, 2, 2]]) → [[8, 8, 8, 8], [8, 8, 8, 8], [8, 8, 8, 8], [8, 8, 8, 8]]",
+            "starterCode": "def solve(a,b):\n    pass",
+            "hints": [
+              "With column vectors, parent A times child B applies B first. Each output entry is the dot product of one row and one column. Homogeneous coordinates carry translation in the last column."
+            ],
+            "solution": "def solve(a,b):\n    return [[sum(x*y for x,y in zip(row,col)) for col in zip(*b)] for row in a]",
+            "testCases": [
+              {
+                "description": "solve([[2, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]],[[1, 0, 0, 3], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])",
+                "callCode": "actual = solve([[2, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]],[[1, 0, 0, 3], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])\nprint(\"OK\" if actual == [[2, 0, 0, 6], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[[2, 0, 0, 6], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]"
+              },
+              {
+                "description": "solve([[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]],[[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]])",
+                "callCode": "actual = solve([[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]],[[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]])\nprint(\"OK\" if actual == [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]"
+              },
+              {
+                "description": "solve([[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]],[[2, 2, 2, 2], [2, 2, 2, 2], [2, 2, 2, 2], [2, 2, 2, 2]])",
+                "callCode": "actual = solve([[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]],[[2, 2, 2, 2], [2, 2, 2, 2], [2, 2, 2, 2], [2, 2, 2, 2]])\nprint(\"OK\" if actual == [[8, 8, 8, 8], [8, 8, 8, 8], [8, 8, 8, 8], [8, 8, 8, 8]] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[[8, 8, 8, 8], [8, 8, 8, 8], [8, 8, 8, 8], [8, 8, 8, 8]]"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtitle": "Python labs · 3 levels · Start anywhere"
+  },
+  {
+    "id": "eng-ops",
+    "title": "Cloud and DevOps",
+    "icon": "↑",
+    "project": "Release drill | Script a repeatable build in Bash or PowerShell. Deploy a versioned worker to staging. Inject a failing health check, roll back and confirm the previous artifact digest and queue recovery. Record recovery time.",
+    "open": true,
+    "executor": "pyodide",
+    "lessons": [
+      {
+        "id": "eng-ops-health",
+        "title": "Basics · Readiness checks",
+        "xpReward": 25,
+        "projectContribution": "Cloud and DevOps",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "all on an empty list is true in Python. Require evidence before routing traffic."
+            },
+            {
+              "type": "code",
+              "content": "# Return True for a nonempty list of all passing booleans.\ndef solve(checks):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([True]) → True"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-ops-health-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return True for a nonempty list of all passing booleans.\n\nsolve([])",
+            "options": [
+              {
+                "id": "0",
+                "text": "False"
+              },
+              {
+                "id": "1",
+                "text": "True"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is False. all on an empty list is true in Python. Require evidence before routing traffic."
+          },
+          {
+            "id": "eng-ops-health-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return True for a nonempty list of all passing booleans.\n\nReturn the result. Examples and checks\n• solve([True]) → True\n• solve([]) → False\n• solve([True,False]) → False",
+            "starterCode": "def solve(checks):\n    pass",
+            "hints": [
+              "all on an empty list is true in Python. Require evidence before routing traffic."
+            ],
+            "solution": "def solve(checks):\n    return bool(checks) and all(checks)",
+            "testCases": [
+              {
+                "description": "solve([True])",
+                "callCode": "actual = solve([True])\nprint(\"OK\" if actual == True else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "True"
+              },
+              {
+                "description": "solve([])",
+                "callCode": "actual = solve([])\nprint(\"OK\" if actual == False else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "False"
+              },
+              {
+                "description": "solve([True,False])",
+                "callCode": "actual = solve([True,False])\nprint(\"OK\" if actual == False else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "False"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-ops-capacity",
+        "title": "Applied · Size a worker pool",
+        "xpReward": 40,
+        "projectContribution": "Cloud and DevOps",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Divide demand by capacity and round upward. This simple model assumes no new arrivals or startup cost."
+            },
+            {
+              "type": "code",
+              "content": "# Return minimum workers to clear backlog at positive sheets per minute per worker within positive minutes.\ndef solve(backlog,rate,minutes):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve(31,3,5) → 3"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-ops-capacity-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return minimum workers to clear backlog at positive sheets per minute per worker within positive minutes.\n\nsolve(30,3,5)",
+            "options": [
+              {
+                "id": "0",
+                "text": "0"
+              },
+              {
+                "id": "1",
+                "text": "2"
+              },
+              {
+                "id": "2",
+                "text": "3"
+              }
+            ],
+            "correctId": "1",
+            "explanation": "The result is 2. Divide demand by capacity and round upward. This simple model assumes no new arrivals or startup cost."
+          },
+          {
+            "id": "eng-ops-capacity-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return minimum workers to clear backlog at positive sheets per minute per worker within positive minutes.\n\nReturn the result. Examples and checks\n• solve(31,3,5) → 3\n• solve(30,3,5) → 2\n• solve(0,2,1) → 0",
+            "starterCode": "def solve(backlog,rate,minutes):\n    pass",
+            "hints": [
+              "Divide demand by capacity and round upward. This simple model assumes no new arrivals or startup cost."
+            ],
+            "solution": "def solve(backlog,rate,minutes):\n    n=rate*minutes\n    return (backlog+n-1)//n",
+            "testCases": [
+              {
+                "description": "solve(31,3,5)",
+                "callCode": "actual = solve(31,3,5)\nprint(\"OK\" if actual == 3 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "3"
+              },
+              {
+                "description": "solve(30,3,5)",
+                "callCode": "actual = solve(30,3,5)\nprint(\"OK\" if actual == 2 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "2"
+              },
+              {
+                "description": "solve(0,2,1)",
+                "callCode": "actual = solve(0,2,1)\nprint(\"OK\" if actual == 0 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-ops-roll",
+        "title": "Advanced · Canary rollback",
+        "xpReward": 55,
+        "projectContribution": "Cloud and DevOps",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Add the incoming event and subtract the expired one. A rolling sum checks every window in linear time."
+            },
+            {
+              "type": "code",
+              "content": "# Given binary failures, return the first 1-based end of a full n-event rolling window exceeding limit failures, otherwise None.\ndef solve(events,n,limit):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([0,1,1],2,1) → 3"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-ops-roll-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Given binary failures, return the first 1-based end of a full n-event rolling window exceeding limit failures, otherwise None.\n\nsolve([1,0,1],2,1)",
+            "options": [
+              {
+                "id": "0",
+                "text": "3"
+              },
+              {
+                "id": "1",
+                "text": "None"
+              }
+            ],
+            "correctId": "1",
+            "explanation": "The result is None. Add the incoming event and subtract the expired one. A rolling sum checks every window in linear time."
+          },
+          {
+            "id": "eng-ops-roll-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Given binary failures, return the first 1-based end of a full n-event rolling window exceeding limit failures, otherwise None.\n\nReturn the result. Examples and checks\n• solve([0,1,1],2,1) → 3\n• solve([1,0,1],2,1) → None\n• solve([1],2,0) → None",
+            "starterCode": "def solve(events,n,limit):\n    pass",
+            "hints": [
+              "Add the incoming event and subtract the expired one. A rolling sum checks every window in linear time."
+            ],
+            "solution": "def solve(events,n,limit):\n    s=0\n    for i,x in enumerate(events):\n        s+=x\n        if i>=n: s-=events[i-n]\n        if i+1>=n and s>limit: return i+1",
+            "testCases": [
+              {
+                "description": "solve([0,1,1],2,1)",
+                "callCode": "actual = solve([0,1,1],2,1)\nprint(\"OK\" if actual == 3 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "3"
+              },
+              {
+                "description": "solve([1,0,1],2,1)",
+                "callCode": "actual = solve([1,0,1],2,1)\nprint(\"OK\" if actual == None else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "None"
+              },
+              {
+                "description": "solve([1],2,0)",
+                "callCode": "actual = solve([1],2,0)\nprint(\"OK\" if actual == None else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "None"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtitle": "Python labs · 3 levels · Start anywhere"
+  },
+  {
+    "id": "eng-types",
+    "title": "TypeScript design patterns",
+    "icon": "{}",
+    "project": "Typed review UI | Port these Python logic exercises to strict TypeScript. Define a discriminated union for loading, success and failure. Require exhaustive never checks. Parse unknown JSON at runtime and cancel stale fetches. Use tsc --noEmit and test out-of-order responses.",
+    "open": true,
+    "executor": "pyodide",
+    "lessons": [
+      {
+        "id": "eng-types-null",
+        "title": "Basics · Preserve valid zero",
+        "xpReward": 25,
+        "projectContribution": "TypeScript design patterns",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "TypeScript nullish coalescing preserves zero and false. Model a missing quantity explicitly in Python."
+            },
+            {
+              "type": "code",
+              "content": "# Use fallback only when value is None.\ndef solve(value,fallback):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve(0,4) → 0"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-types-null-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Use fallback only when value is None.\n\nsolve(None,4)",
+            "options": [
+              {
+                "id": "0",
+                "text": "0"
+              },
+              {
+                "id": "1",
+                "text": "4"
+              },
+              {
+                "id": "2",
+                "text": "False"
+              }
+            ],
+            "correctId": "1",
+            "explanation": "The result is 4. TypeScript nullish coalescing preserves zero and false. Model a missing quantity explicitly in Python."
+          },
+          {
+            "id": "eng-types-null-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Use fallback only when value is None.\n\nReturn the result. Examples and checks\n• solve(0,4) → 0\n• solve(None,4) → 4\n• solve(False,True) → False",
+            "starterCode": "def solve(value,fallback):\n    pass",
+            "hints": [
+              "TypeScript nullish coalescing preserves zero and false. Model a missing quantity explicitly in Python."
+            ],
+            "solution": "def solve(value,fallback):\n    return fallback if value is None else value",
+            "testCases": [
+              {
+                "description": "solve(0,4)",
+                "callCode": "actual = solve(0,4)\nprint(\"OK\" if actual == 0 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0"
+              },
+              {
+                "description": "solve(None,4)",
+                "callCode": "actual = solve(None,4)\nprint(\"OK\" if actual == 4 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "4"
+              },
+              {
+                "description": "solve(False,True)",
+                "callCode": "actual = solve(False,True)\nprint(\"OK\" if actual == False else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "False"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-types-union",
+        "title": "Applied · Narrow a tagged result",
+        "xpReward": 40,
+        "projectContribution": "TypeScript design patterns",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "A discriminant selects which payload is valid. Static types help after external data passes runtime validation."
+            },
+            {
+              "type": "code",
+              "content": "# Return value for kind ok, message for kind error, or None for unknown tags or missing fields.\ndef solve(row):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve({\"kind\":\"ok\",\"value\":0}) → 0"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-types-union-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return value for kind ok, message for kind error, or None for unknown tags or missing fields.\n\nsolve({&quot;kind&quot;:&quot;error&quot;,&quot;message&quot;:&quot;bad&quot;})",
+            "options": [
+              {
+                "id": "0",
+                "text": "&#x27;bad&#x27;"
+              },
+              {
+                "id": "1",
+                "text": "0"
+              },
+              {
+                "id": "2",
+                "text": "None"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is 'bad'. A discriminant selects which payload is valid. Static types help after external data passes runtime validation."
+          },
+          {
+            "id": "eng-types-union-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return value for kind ok, message for kind error, or None for unknown tags or missing fields.\n\nReturn the result. Examples and checks\n• solve({\"kind\":\"ok\",\"value\":0}) → 0\n• solve({\"kind\":\"error\",\"message\":\"bad\"}) → 'bad'\n• solve({\"kind\":\"other\"}) → None",
+            "starterCode": "def solve(row):\n    pass",
+            "hints": [
+              "A discriminant selects which payload is valid. Static types help after external data passes runtime validation."
+            ],
+            "solution": "def solve(row):\n    return row.get({\"ok\":\"value\",\"error\":\"message\"}.get(row.get(\"kind\")))",
+            "testCases": [
+              {
+                "description": "solve({\"kind\":\"ok\",\"value\":0})",
+                "callCode": "actual = solve({\"kind\":\"ok\",\"value\":0})\nprint(\"OK\" if actual == 0 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0"
+              },
+              {
+                "description": "solve({\"kind\":\"error\",\"message\":\"bad\"})",
+                "callCode": "actual = solve({\"kind\":\"error\",\"message\":\"bad\"})\nprint(\"OK\" if actual == 'bad' else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "'bad'"
+              },
+              {
+                "description": "solve({\"kind\":\"other\"})",
+                "callCode": "actual = solve({\"kind\":\"other\"})\nprint(\"OK\" if actual == None else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "None"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-types-stale",
+        "title": "Advanced · Reject stale responses",
+        "xpReward": 55,
+        "projectContribution": "TypeScript design patterns",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Network completion order can differ from user intent. Track a generation token and ignore stale completions even if cancellation races."
+            },
+            {
+              "type": "code",
+              "content": "# Process (start or finish,id,value) triples with unique request IDs per start. A start clears the display. Only a finish for the latest started ID may set it. Return final display or None.\ndef solve(events):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([(\"start\",1,0),(\"start\",2,0),(\"finish\",2,8),(\"finish\",1,9)]) → 8"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-types-stale-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Process (start or finish,id,value) triples with unique request IDs per start. A start clears the display. Only a finish for the latest started ID may set it. Return final display or None.\n\nsolve([])",
+            "options": [
+              {
+                "id": "0",
+                "text": "8"
+              },
+              {
+                "id": "1",
+                "text": "None"
+              }
+            ],
+            "correctId": "1",
+            "explanation": "The result is None. Network completion order can differ from user intent. Track a generation token and ignore stale completions even if cancellation races."
+          },
+          {
+            "id": "eng-types-stale-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Process (start or finish,id,value) triples with unique request IDs per start. A start clears the display. Only a finish for the latest started ID may set it. Return final display or None.\n\nReturn the result. Examples and checks\n• solve([(\"start\",1,0),(\"start\",2,0),(\"finish\",2,8),(\"finish\",1,9)]) → 8\n• solve([]) → None\n• solve([(\"finish\",1,5)]) → None",
+            "starterCode": "def solve(events):\n    pass",
+            "hints": [
+              "Network completion order can differ from user intent. Track a generation token and ignore stale completions even if cancellation races."
+            ],
+            "solution": "def solve(events):\n    active=object()\n    value=None\n    for kind,k,v in events:\n        if kind==\"start\": active,value=k,None\n        elif k==active: value=v\n    return value",
+            "testCases": [
+              {
+                "description": "solve([(\"start\",1,0),(\"start\",2,0),(\"finish\",2,8),(\"finish\",1,9)])",
+                "callCode": "actual = solve([(\"start\",1,0),(\"start\",2,0),(\"finish\",2,8),(\"finish\",1,9)])\nprint(\"OK\" if actual == 8 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "8"
+              },
+              {
+                "description": "solve([])",
+                "callCode": "actual = solve([])\nprint(\"OK\" if actual == None else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "None"
+              },
+              {
+                "description": "solve([(\"finish\",1,5)])",
+                "callCode": "actual = solve([(\"finish\",1,5)])\nprint(\"OK\" if actual == None else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "None"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtitle": "Python labs · 3 levels · Start anywhere"
+  },
+  {
+    "id": "eng-native",
+    "title": "C++ and Rust performance",
+    "icon": "∆",
+    "project": "Native kernel | Profile the spatial lab first. Port only the measured hot loop to C++ or Rust. Compare release builds with NumPy and SciPy on identical inputs. Include conversion overhead, peak memory and randomized parity tests. Keep Python if the end-to-end gain is negligible.",
+    "open": true,
+    "executor": "pyodide",
+    "lessons": [
+      {
+        "id": "eng-native-bytes",
+        "title": "Basics · Budget a buffer",
+        "xpReward": 25,
+        "projectContribution": "C++ and Rust performance",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Packed data costs count times stride. Object headers and allocator overhead are outside this estimate."
+            },
+            {
+              "type": "code",
+              "content": "# Return bytes for n packed points with d coordinates of width bytes.\ndef solve(n,d,width):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve(100,3,8) → 2400"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-native-bytes-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return bytes for n packed points with d coordinates of width bytes.\n\nsolve(0,2,4)",
+            "options": [
+              {
+                "id": "0",
+                "text": "0"
+              },
+              {
+                "id": "1",
+                "text": "2400"
+              },
+              {
+                "id": "2",
+                "text": "8"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is 0. Packed data costs count times stride. Object headers and allocator overhead are outside this estimate."
+          },
+          {
+            "id": "eng-native-bytes-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return bytes for n packed points with d coordinates of width bytes.\n\nReturn the result. Examples and checks\n• solve(100,3,8) → 2400\n• solve(0,2,4) → 0\n• solve(1,2,4) → 8",
+            "starterCode": "def solve(n,d,width):\n    pass",
+            "hints": [
+              "Packed data costs count times stride. Object headers and allocator overhead are outside this estimate."
+            ],
+            "solution": "def solve(n,d,width):\n    return n*d*width",
+            "testCases": [
+              {
+                "description": "solve(100,3,8)",
+                "callCode": "actual = solve(100,3,8)\nprint(\"OK\" if actual == 2400 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "2400"
+              },
+              {
+                "description": "solve(0,2,4)",
+                "callCode": "actual = solve(0,2,4)\nprint(\"OK\" if actual == 0 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "0"
+              },
+              {
+                "description": "solve(1,2,4)",
+                "callCode": "actual = solve(1,2,4)\nprint(\"OK\" if actual == 8 else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "8"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-native-bounds",
+        "title": "Applied · Check a slice",
+        "xpReward": 40,
+        "projectContribution": "C++ and Rust performance",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Check start before subtracting it from size. Comparing count with remaining capacity avoids fixed-width addition overflow."
+            },
+            {
+              "type": "code",
+              "content": "# Return whether a nonnegative slice fits a nonnegative buffer. Empty at end is valid.\ndef solve(size,start,count):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve(4,4,0) → True"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-native-bounds-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return whether a nonnegative slice fits a nonnegative buffer. Empty at end is valid.\n\nsolve(4,-1,2)",
+            "options": [
+              {
+                "id": "0",
+                "text": "False"
+              },
+              {
+                "id": "1",
+                "text": "True"
+              }
+            ],
+            "correctId": "0",
+            "explanation": "The result is False. Check start before subtracting it from size. Comparing count with remaining capacity avoids fixed-width addition overflow."
+          },
+          {
+            "id": "eng-native-bounds-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return whether a nonnegative slice fits a nonnegative buffer. Empty at end is valid.\n\nReturn the result. Examples and checks\n• solve(4,4,0) → True\n• solve(4,-1,2) → False\n• solve(4,3,2) → False",
+            "starterCode": "def solve(size,start,count):\n    pass",
+            "hints": [
+              "Check start before subtracting it from size. Comparing count with remaining capacity avoids fixed-width addition overflow."
+            ],
+            "solution": "def solve(size,start,count):\n    return 0<=start<=size and 0<=count<=size-start",
+            "testCases": [
+              {
+                "description": "solve(4,4,0)",
+                "callCode": "actual = solve(4,4,0)\nprint(\"OK\" if actual == True else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "True"
+              },
+              {
+                "description": "solve(4,-1,2)",
+                "callCode": "actual = solve(4,-1,2)\nprint(\"OK\" if actual == False else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "False"
+              },
+              {
+                "description": "solve(4,3,2)",
+                "callCode": "actual = solve(4,3,2)\nprint(\"OK\" if actual == False else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "False"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eng-native-sparse",
+        "title": "Advanced · Pack sparse adjacency",
+        "xpReward": 55,
+        "projectContribution": "C++ and Rust performance",
+        "theory": {
+          "sections": [
+            {
+              "type": "text",
+              "content": "Store all neighbors in one contiguous buffer. Row i spans offsets i through i+1 exclusive. Empty rows repeat an offset."
+            },
+            {
+              "type": "code",
+              "content": "# Return [offsets,values] for nested neighbor lists in compressed row format. Include the final sentinel offset.\ndef solve(rows):\n    # Return a value instead of printing it.\n    pass\n\n# Worked example\n# solve([[2,4],[],[1]]) → [[0, 2, 2, 3], [2, 4, 1]]"
+            }
+          ]
+        },
+        "challenges": [
+          {
+            "id": "eng-native-sparse-predict",
+            "type": "multiple-choice",
+            "xpReward": 10,
+            "prompt": "Predict the return value. Return [offsets,values] for nested neighbor lists in compressed row format. Include the final sentinel offset.\n\nsolve([])",
+            "options": [
+              {
+                "id": "0",
+                "text": "[[0, 0, 0], []]"
+              },
+              {
+                "id": "1",
+                "text": "[[0, 2, 2, 3], [2, 4, 1]]"
+              },
+              {
+                "id": "2",
+                "text": "[[0], []]"
+              }
+            ],
+            "correctId": "2",
+            "explanation": "The result is [[0], []]. Store all neighbors in one contiguous buffer. Row i spans offsets i through i+1 exclusive. Empty rows repeat an offset."
+          },
+          {
+            "id": "eng-native-sparse-code",
+            "type": "free-code",
+            "language": "python",
+            "xpReward": 25,
+            "prompt": "Return [offsets,values] for nested neighbor lists in compressed row format. Include the final sentinel offset.\n\nReturn the result. Examples and checks\n• solve([[2,4],[],[1]]) → [[0, 2, 2, 3], [2, 4, 1]]\n• solve([]) → [[0], []]\n• solve([[],[]]) → [[0, 0, 0], []]",
+            "starterCode": "def solve(rows):\n    pass",
+            "hints": [
+              "Store all neighbors in one contiguous buffer. Row i spans offsets i through i+1 exclusive. Empty rows repeat an offset."
+            ],
+            "solution": "def solve(rows):\n    offsets=[0]\n    values=[]\n    for row in rows:\n        values.extend(row)\n        offsets.append(len(values))\n    return [offsets,values]",
+            "testCases": [
+              {
+                "description": "solve([[2,4],[],[1]])",
+                "callCode": "actual = solve([[2,4],[],[1]])\nprint(\"OK\" if actual == [[0, 2, 2, 3], [2, 4, 1]] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[[0, 2, 2, 3], [2, 4, 1]]"
+              },
+              {
+                "description": "solve([])",
+                "callCode": "actual = solve([])\nprint(\"OK\" if actual == [[0], []] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[[0], []]"
+              },
+              {
+                "description": "solve([[],[]])",
+                "callCode": "actual = solve([[],[]])\nprint(\"OK\" if actual == [[0, 0, 0], []] else \"Received \" + repr(actual))",
+                "expectedOutput": "OK",
+                "want": "[[0, 0, 0], []]"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtitle": "Python labs · 3 levels · Start anywhere"
+  }
+]
